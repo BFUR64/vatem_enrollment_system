@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.course.code }} roster{% endblock %}
+{% block page_id %}instructor-section{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('instructor.dashboard') }}">← Back to teaching schedule</a>
+<section class="detail-hero">
+  <div>
+    <span class="course-code">{{ assignment.course.code }}</span>
+    <h1>{{ assignment.course.title }}</h1>
+    <p class="lede">Section {{ assignment.section.label }} <span aria-hidden="true">·</span> {{ assignment.section.days|join(', ') }} <span aria-hidden="true">·</span> {{ assignment.section.start.strftime('%H:%M') }}–{{ assignment.section.end.strftime('%H:%M') }}</p>
+  </div>
+  <div class="detail-summary"><strong>{{ roster|length }}</strong><span>{{ 'student' if roster|length == 1 else 'students' }}</span><strong>{{ assignment.section.capacity }}</strong><span>capacity</span></div>
+</section>
+
+<section class="content-section">
+  <div class="section-heading-row"><div><p class="eyebrow">Class roster</p><h2>Enrolled students</h2></div><span class="muted">{{ assignment.section.room or 'Room TBA' }}</span></div>
+  <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Program</th><th>Contact</th></tr></thead><tbody>
+  {% for student in roster %}<tr><td><span class="table-primary">{{ student.first_name }} {{ student.last_name }}</span><span class="table-secondary">{{ student.email }}</span></td><td>{{ student.student_id or '—' }}</td><td>{{ student.program or '—' }}</td><td>{{ student.phone or '—' }}</td></tr>{% else %}<tr><td colspan="4"><div class="empty-table">No students are enrolled in this section yet.</div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block page_id %}calendar{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div>
+    <p class="eyebrow">My schedule</p>
+    <h1>Weekly calendar</h1>
+    <p class="lede">Select an enrolled class block to open its course and section details.</p>
+  </div>
+  <div class="hero-meta"><span class="hero-meta-number">{{ calendar.enrolled_count }}</span><span>{{ 'course' if calendar.enrolled_count == 1 else 'courses' }}<br>enrolled</span></div>
+</section>
+
+{% if calendar.enrolled_count %}
+  <section class="calendar-panel" aria-label="Weekly class schedule">
+    <div class="calendar-scroll">
+      <div class="calendar-grid" role="grid">
+        <div class="calendar-corner" aria-hidden="true">Time</div>
+        {% for day in calendar.days %}
+          <div class="calendar-day-heading" role="columnheader">
+            <strong>{{ calendar.day_labels[day] }}</strong>
+            <span>{{ calendar.events_by_day[day]|length }} {{ 'class' if calendar.events_by_day[day]|length == 1 else 'classes' }}</span>
+          </div>
+        {% endfor %}
+        <div class="calendar-time-axis" aria-hidden="true">
+          {% for label in calendar.hour_labels %}<span style="--hour-index: {{ loop.index0 }}">{{ label }}</span>{% endfor %}
+        </div>
+        {% for day in calendar.days %}
+          <div class="calendar-day-body" role="gridcell" aria-label="{{ calendar.day_labels[day] }}">
+            {% for event in calendar.events_by_day[day] %}
+              <a class="calendar-event" href="{{ url_for('student.course_detail', code=event.course_code, section=event.section_id) }}" style="--event-top: {{ event.top }}px; --event-height: {{ event.height }}px" aria-label="{{ event.course_code }} {{ event.course_title }}, section {{ event.section_label }}, {{ event.start_label }} to {{ event.end_label }}">
+                <span class="calendar-event-code">{{ event.course_code }}</span>
+                <strong>{{ event.course_title }}</strong>
+                <span>Section {{ event.section_label }} · {{ event.start_label }}–{{ event.end_label }}</span>
+                <small>{{ event.room or 'Room TBA' }}</small>
+              </a>
+            {% else %}
+              <span class="calendar-free">Free</span>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% else %}
+  <div class="empty-state empty-state-large"><span class="empty-icon" aria-hidden="true">＋</span><h2>Your calendar is empty</h2><p>Explore the catalog to find sections for your next term.</p><a class="button button-primary" href="{{ url_for('student.courses') }}">Browse courses</a></div>
+{% endif %}
+{% endblock %}

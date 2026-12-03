@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact"><div><p class="eyebrow">Account settings</p><h1>Your profile</h1><p class="lede">Keep your contact details current so university records stay accurate.</p></div><span class="avatar avatar-large" aria-hidden="true">{{ current_user.first_name[:1] }}{{ current_user.last_name[:1] }}</span></section>
+<form method="post" class="panel stack-form profile-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="section-heading"><p class="eyebrow">Personal details</p><h2>Profile information</h2></div>
+  <div class="form-grid form-grid-two">
+  {% for field, label, input_type in (("first_name", "First name", "text"), ("last_name", "Last name", "text"), ("email", "Email address", "email"), ("phone", "Phone number", "tel"), ("program", "Program", "text"), ("address", "Address", "text")) %}
+    <div class="field-group"><label for="{{ field }}">{{ label }}</label><input id="{{ field }}" type="{{ input_type }}" name="{{ field }}" value="{{ profile|attr(field) or '' }}" autocomplete="{{ field }}"></div>
+  {% endfor %}
+  </div>
+  <div class="form-actions"><span class="field-hint">Changes are saved to your student record.</span><button class="button button-primary" type="submit">Save changes <span aria-hidden="true">→</span></button></div>
+</form>
+{% endblock %}

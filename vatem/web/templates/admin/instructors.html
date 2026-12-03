@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% block title %}Instructors{% endblock %}
+{% block admin_content %}
+<section class="section-heading-row page-heading"><div><p class="eyebrow">People</p><h1>Instructors</h1><p class="lede">Review teaching accounts and the sections assigned to them.</p></div></section>
+<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Instructor</th><th>Email</th><th>Assigned sections</th></tr></thead><tbody>
+{% for instructor in instructors %}<tr><td><span class="table-primary">{{ instructor.first_name }} {{ instructor.last_name }}</span></td><td>{{ instructor.email }}</td><td>{{ instructor.assigned_section_count }}</td></tr>{% else %}<tr><td colspan="3"><div class="empty-table">No instructor accounts have been created.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

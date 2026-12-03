@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% block title %}Admin{% endblock %}
+{% block page_id %}admin-dashboard{% endblock %}
+{% block admin_content %}
+<section class="page-hero page-hero-compact"><div><p class="eyebrow">Operations overview</p><h1>Good morning, {{ current_user.first_name }}</h1><p class="lede">A quick look at the enrollment system.</p></div></section>
+<section class="metric-grid metric-grid-admin" aria-label="System statistics">
+  <article class="metric-card metric-card-accent"><span class="metric-label">Registered students</span><strong>{{ stats.students }}</strong><span class="metric-note">Active student accounts</span></article>
+  <article class="metric-card"><span class="metric-label">Instructors</span><strong>{{ stats.instructors }}</strong><span class="metric-note">Teaching accounts</span></article>
+  <article class="metric-card"><span class="metric-label">Course catalog</span><strong>{{ stats.courses }}</strong><span class="metric-note">Published courses</span></article>
+  <article class="metric-card"><span class="metric-label">Active sections</span><strong>{{ stats.sections }}</strong><span class="metric-note">Available schedules</span></article>
+  <article class="metric-card"><span class="metric-label">Enrollments</span><strong>{{ stats.enrollments }}</strong><span class="metric-note">Current registrations</span></article>
+</section>
+<section class="admin-shortcuts content-section"><div class="section-heading-row"><div><p class="eyebrow">Quick actions</p><h2>Manage the portal</h2></div></div><div class="shortcut-grid"><a class="shortcut-card" href="{{ url_for('admin.students') }}"><span class="shortcut-icon" aria-hidden="true">♙</span><strong>Review students</strong><span>Search and update student records</span></a><a class="shortcut-card" href="{{ url_for('admin.instructors') }}"><span class="shortcut-icon" aria-hidden="true">▣</span><strong>Review instructors</strong><span>View teaching accounts and assignments</span></a><a class="shortcut-card" href="{{ url_for('admin.enrollments') }}"><span class="shortcut-icon" aria-hidden="true">▤</span><strong>Review enrollments</strong><span>Monitor and remove registrations</span></a><a class="shortcut-card" href="{{ url_for('admin.courses') }}"><span class="shortcut-icon" aria-hidden="true">▦</span><strong>Manage course sections</strong><span>Assign instructors to published schedules</span></a></div></section>
+{% endblock %}

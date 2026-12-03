@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Instructor workspace{% endblock %}
+{% block page_id %}instructor-dashboard{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div>
+    <p class="eyebrow">Instructor workspace</p>
+    <h1>Good morning, {{ current_user.first_name }}</h1>
+    <p class="lede">Review the sections assigned to you and open a roster when you need the class list.</p>
+  </div>
+  <div class="hero-meta"><span class="hero-meta-number">{{ sections|length }}</span><span>{{ 'section' if sections|length == 1 else 'sections' }}<br>assigned</span></div>
+</section>
+
+<section class="section-list" aria-label="Assigned sections">
+  {% for assignment in sections %}
+    <a class="teaching-card" href="{{ url_for('instructor.section_detail', section_id=assignment.section.id) }}">
+      <div class="teaching-card-main">
+        <span class="course-code">{{ assignment.course.code }}</span>
+        <h2>{{ assignment.course.title }}</h2>
+        <p>Section {{ assignment.section.label }} <span aria-hidden="true">·</span> {{ assignment.section.days|join(', ') }} <span aria-hidden="true">·</span> {{ assignment.section.start.strftime('%H:%M') }}–{{ assignment.section.end.strftime('%H:%M') }}</p>
+      </div>
+      <div class="teaching-card-meta"><span>{{ assignment.section.room or 'Room TBA' }}</span><strong>{{ assignment.roster_count }}</strong><small>{{ 'student' if assignment.roster_count == 1 else 'students' }}</small><span aria-hidden="true">→</span></div>
+    </a>
+  {% else %}
+    <div class="empty-state empty-state-large"><span class="empty-icon" aria-hidden="true">—</span><h2>No sections assigned</h2><p>An administrator will assign sections to your instructor account when your teaching schedule is ready.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}

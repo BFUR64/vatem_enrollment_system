@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-layout">
+  <aside class="admin-sidebar" aria-label="Administration navigation">
+    <div><p class="eyebrow">Workspace</p><h2>Administration</h2></div>
+    <nav class="admin-nav">
+      <a class="{{ 'is-active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}"><span aria-hidden="true">◈</span> Overview</a>
+      <a class="{{ 'is-active' if request.endpoint in ('admin.students', 'admin.edit_student') }}" href="{{ url_for('admin.students') }}"><span aria-hidden="true">♙</span> Students</a>
+      <a class="{{ 'is-active' if request.endpoint == 'admin.instructors' }}" href="{{ url_for('admin.instructors') }}"><span aria-hidden="true">▣</span> Instructors</a>
+      <a class="{{ 'is-active' if request.endpoint == 'admin.enrollments' }}" href="{{ url_for('admin.enrollments') }}"><span aria-hidden="true">▤</span> Enrollments</a>
+      <a class="{{ 'is-active' if request.endpoint == 'admin.courses' }}" href="{{ url_for('admin.courses') }}"><span aria-hidden="true">▦</span> Course catalog</a>
+      <a class="{{ 'is-active' if request.endpoint == 'admin.database' }}" href="{{ url_for('admin.database') }}"><span aria-hidden="true">◫</span> Database</a>
+    </nav>
+    <a class="back-link" href="{{ url_for('admin.dashboard') }}">← Administration overview</a>
+  </aside>
+  <section class="admin-content">{% block admin_content %}{% endblock %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% block title %}Students{% endblock %}
+{% block admin_content %}
+<section class="section-heading-row page-heading"><div><p class="eyebrow">People</p><h1>Students</h1><p class="lede">Search and maintain student records.</p></div></section>
+<form method="get" class="search-bar"><label class="sr-only" for="student-search">Search students</label><input id="student-search" name="q" value="{{ q }}" placeholder="Search by name, email, or student ID"><button class="button button-secondary" type="submit">Search <span aria-hidden="true">⌕</span></button></form>
+<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Program</th><th>Contact</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+{% for student in students %}<tr><td><a class="table-primary" href="{{ url_for('admin.edit_student', student_id=student.id) }}">{{ student.first_name }} {{ student.last_name }}</a><span class="table-secondary">{{ student.email }}</span></td><td>{{ student.student_id or '—' }}</td><td>{{ student.program or '—' }}</td><td>{{ student.phone or '—' }}</td><td><form method="post" action="{{ url_for('admin.delete_student', student_id=student.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger button-small" type="submit">Delete</button></form></td></tr>{% else %}<tr><td colspan="5"><div class="empty-table">No students match this search.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

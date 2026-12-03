@@ -1,0 +1,3 @@
+{% extends "admin/base.html" %}
+{% block title %}Database{% endblock %}
+{% block admin_content %}<section class="section-heading-row page-heading"><div><p class="eyebrow">System health</p><h1>Database overview</h1><p class="lede">Read-only visibility into the application tables.</p></div></section><div class="database-grid">{% for table in tables %}<article class="panel database-card"><div class="database-card-heading"><span class="database-icon" aria-hidden="true">◫</span><div><h2>{{ table.name }}</h2><span class="muted">{{ table.count }} records</span></div></div><div class="chip-list">{% for column in table.columns %}<span class="chip">{{ column }}</span>{% endfor %}</div></article>{% endfor %}</div>{% endblock %}

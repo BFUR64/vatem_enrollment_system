@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title or ('Error ' ~ code) }}{% endblock %}
+{% block content %}
+<section class="empty-state empty-state-large error-state">
+  <span class="error-code">{{ code }}</span>
+  <h1>{{ heading or 'Something went off course' }}</h1>
+  <p>{{ message }}</p>
+  {% if setup_command %}
+    <p class="setup-command-label">Run this from the project root:</p>
+    <code class="setup-command">{{ setup_command }}</code>
+  {% endif %}
+  <a class="button button-primary" href="{{ url_for('student.index') }}">Return home</a>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block page_id %}course-catalog{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div>
+    <p class="eyebrow">Course catalog</p>
+    <h1>Build your next term</h1>
+    <p class="lede">Open a course to compare sections and choose the schedule that fits.</p>
+  </div>
+  <div class="hero-meta"><span class="hero-meta-number">{{ courses|length }}</span><span>courses<br>available</span></div>
+</section>
+
+<section class="course-grid" aria-label="Available courses">
+  {% for item in courses %}
+    <article class="course-card {{ 'is-enrolled' if item.enrolled }}">
+      <div class="course-card-top">
+        <span class="course-code">{{ item.course.code }}</span>
+        {% if item.enrolled %}<span class="status-badge status-success">Enrolled</span>{% endif %}
+      </div>
+      <h2>{{ item.course.title }}</h2>
+      <p>{{ item.course.description or 'Course details and section availability are available here.' }}</p>
+      <div class="course-card-footer"><span>{{ item.course.units }} units <span aria-hidden="true">·</span> {{ item.sections|length }} sections</span></div>
+      <a class="button button-secondary button-wide course-card-action" href="{{ url_for('student.course_detail', code=item.course.code) }}">Choose a section <span aria-hidden="true">→</span></a>
+    </article>
+  {% else %}
+    <div class="empty-state"><span class="empty-icon" aria-hidden="true">—</span><h2>No courses available</h2><p>The catalog has not been published yet.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}

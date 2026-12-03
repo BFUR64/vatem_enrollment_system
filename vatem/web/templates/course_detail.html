@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ item.course.code }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('student.courses') }}">← Back to catalog</a>
+<section class="detail-hero">
+  <div>
+    <span class="course-code">{{ item.course.code }}</span>
+    <h1>{{ item.course.title }}</h1>
+    <p class="lede">{{ item.course.description or 'Choose a section that fits your schedule.' }}</p>
+  </div>
+  <div class="detail-summary"><strong>{{ item.course.units }}</strong><span>units</span><strong>{{ item.sections|length }}</strong><span>sections</span></div>
+</section>
+
+{% if item.enrolled %}<div class="callout callout-success"><span aria-hidden="true">✓</span><div><strong>You are enrolled in this course.</strong><span>Use the calendar to review your schedule, or drop this course if you need to change sections.</span></div><form method="post" action="{{ url_for('student.drop', code=item.course.code) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-ghost button-small" type="submit">Drop course</button></form></div>{% endif %}
+<section class="content-section">
+  <div class="section-heading-row"><div><p class="eyebrow">Section availability</p><h2>Choose your schedule</h2></div><span class="muted">{{ item.sections|length }} options</span></div>
+  <div class="section-list">
+    {% for section in item.sections %}
+      <article class="section-card {{ 'section-card-selected' if chosen and chosen.id == section.id }}">
+        <div class="section-card-main"><div class="section-label">Section {{ section.label }}</div><h3>{{ section.days|join(', ') }}</h3><p>{{ section.start.strftime('%H:%M') }}–{{ section.end.strftime('%H:%M') }} <span aria-hidden="true">·</span> {{ section.room or 'Room TBA' }}</p>{% if section.instructor %}<span class="muted">{{ section.instructor }}</span>{% endif %}</div>
+        <div class="section-card-side"><span class="capacity-label {{ 'capacity-low' if section.available_slots < 5 else '' }}">{{ section.available_slots }} <small>spots left</small></span>
+          <form method="post" action="{{ url_for('student.enroll', code=item.course.code) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="section_id" value="{{ section.id }}"><button class="button {{ 'button-ghost' if item.enrolled or section.available_slots == 0 else 'button-primary' }} button-small" type="submit" {% if item.enrolled or section.available_slots == 0 %}disabled{% endif %}>{{ 'Enrolled' if item.enrolled else ('Full' if section.available_slots == 0 else 'Enroll') }}</button></form>
+        </div>
+      </article>
+    {% else %}<div class="empty-state"><span class="empty-icon" aria-hidden="true">—</span><h3>No sections available</h3><p>There are no published sections for this course.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

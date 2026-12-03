@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Enrolled{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-compact">
+  <div><p class="eyebrow">My enrollment</p><h1>Your schedule</h1><p class="lede">Keep track of the sections you plan to attend this term.</p></div>
+  <div class="hero-meta"><span class="hero-meta-number">{{ sections|length }}</span><span>{{ 'course' if sections|length == 1 else 'courses' }}<br>enrolled</span></div>
+</section>
+<section class="section-list" aria-label="Enrolled courses">
+  {% for section in sections %}
+    <article class="enrollment-card">
+      <div class="enrollment-course"><span class="course-code">{{ section.course_code }}</span><h2>Section {{ section.label }}</h2><p>{{ section.days|join(', ') }} <span aria-hidden="true">·</span> {{ section.start.strftime('%H:%M') }}–{{ section.end.strftime('%H:%M') }}</p></div>
+      <div class="enrollment-details"><span>{{ section.room or 'Room TBA' }}</span><span>{{ section.instructor or 'Instructor TBA' }}</span></div>
+      <form method="post" action="{{ url_for('student.drop', code=section.course_code) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-ghost button-small" type="submit">Drop course</button></form>
+    </article>
+  {% else %}
+    <div class="empty-state empty-state-large"><span class="empty-icon" aria-hidden="true">＋</span><h2>Your schedule is empty</h2><p>Explore the catalog to find sections for your next term.</p><a class="button button-primary" href="{{ url_for('student.courses') }}">Browse courses</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

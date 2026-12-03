@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}Courses{% endblock %}
+{% block admin_content %}
+<section class="section-heading-row page-heading"><div><p class="eyebrow">Academic catalog</p><h1>Courses and sections</h1><p class="lede">Inspect schedules and assign each section to an instructor.</p></div></section>
+<div class="admin-course-list">
+{% for item in courses %}
+  <article class="panel admin-course-card">
+    <div class="admin-course-heading"><div><span class="course-code">{{ item.course.code }}</span><h2>{{ item.course.title }}</h2></div><span class="muted">{{ item.sections|length }} {{ 'section' if item.sections|length == 1 else 'sections' }}</span></div>
+    <div class="admin-section-list">
+      {% for section in item.sections %}
+        <div class="admin-section-row">
+          <div><strong>Section {{ section.label }}</strong><span class="table-secondary">{{ section.days }} · {{ section.start }}–{{ section.end }} · {{ section.room or 'Room TBA' }}</span></div>
+          <form method="post" action="{{ url_for('admin.assign_instructor', section_id=section.id) }}" class="assign-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="instructor-{{ section.id }}">Instructor for {{ item.course.code }} section {{ section.label }}</label><select id="instructor-{{ section.id }}" name="instructor_id"><option value="">Unassigned</option>{% for instructor in instructors %}<option value="{{ instructor.id }}" {{ 'selected' if instructor.id == section.instructor_id }}>{{ instructor.first_name }} {{ instructor.last_name }}</option>{% endfor %}</select><button class="button button-secondary button-small" type="submit">Save</button></form>
+        </div>
+      {% else %}<div class="empty-table">No sections published.</div>{% endfor %}
+    </div>
+  </article>
+{% else %}<div class="empty-state"><span class="empty-icon" aria-hidden="true">—</span><h2>No courses published</h2><p>Publish a course before assigning teaching sections.</p></div>{% endfor %}
+</div>
+{% endblock %}

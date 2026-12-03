@@ -1,0 +1,35 @@
+VATEM ADMIN ACCOUNT SETUP
+=========================
+
+The application now owns administrator setup through a Flask CLI command.
+Run these commands from the application directory:
+
+1. Create the reproducible local environment:
+
+      python3 -m venv .venv
+      .venv/bin/python -m pip install -r requirements.txt
+
+2. Back up `vatem.db`, then apply the schema:
+
+      .venv/bin/python -m flask --app app db-upgrade
+
+3. Create or promote an administrator:
+
+      .venv/bin/python -m flask --app app create-admin --email admin@example.test
+
+The command prompts for a password and optional name fields. Passwords must
+contain at least 12 characters. If the email already belongs to a student,
+the account is promoted in place and its enrollments are preserved.
+
+4. Create or promote an instructor:
+
+      .venv/bin/python -m flask --app app create-instructor --email instructor@example.test
+
+Instructor passwords must contain at least 12 characters. An enrolled student
+cannot be converted into an instructor because student enrollment belongs to
+the student workflow. After creating the account, use the admin course page to
+assign the instructor to one or more sections.
+
+`create_admin.py` remains as a compatibility wrapper for the same command:
+
+      .venv/bin/python create_admin.py
