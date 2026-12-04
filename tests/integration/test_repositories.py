@@ -36,7 +36,10 @@ def test_catalog_repository_maps_courses_and_section_occupancy(connection):
     courses = CatalogRepository(connection).list_courses()
     section = CatalogRepository(connection).list_sections_for_course("CS110")[0]
 
-    assert {course.code for course in courses} == {"CS201", "CS110", "MATH120", "HUM210"}
+    assert {course.code for course in courses} == {
+        "CS201", "CS110", "MATH120", "HUM210", "CS100", "MATH100",
+        "ENG101", "GE102", "IT210", "NET210",
+    }
     assert section.course_code == "CS110"
     assert section.live_taken == 1
     assert section.available_slots == 9

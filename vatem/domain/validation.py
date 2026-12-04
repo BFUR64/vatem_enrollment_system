@@ -11,6 +11,20 @@ class RegistrationInput:
     phone: str
     email: str
     password: str
+    program: str | None = None
+    year_level: int | None = None
+    address: str | None = None
+    elementary: str | None = None
+    secondary: str | None = None
+    last_school: str | None = None
+    hs_strand: str | None = None
+    lrn: str | None = None
+    civil_status: str | None = None
+    gender: str | None = None
+    dob: str | None = None
+    pob: str | None = None
+    nationality: str | None = None
+    religion: str | None = None
 
 
 @dataclass(frozen=True)
@@ -35,6 +49,20 @@ def validate_registration(input: RegistrationInput) -> ValidationResult:
         phone=phone,
         email=normalize_email(input.email),
         password=input.password,
+        program=(input.program or "").strip() or None,
+        year_level=input.year_level,
+        address=(input.address or "").strip() or None,
+        elementary=(input.elementary or "").strip() or None,
+        secondary=(input.secondary or "").strip() or None,
+        last_school=(input.last_school or "").strip() or None,
+        hs_strand=(input.hs_strand or "").strip() or None,
+        lrn=(input.lrn or "").strip() or None,
+        civil_status=(input.civil_status or "").strip() or None,
+        gender=(input.gender or "").strip() or None,
+        dob=(input.dob or "").strip() or None,
+        pob=(input.pob or "").strip() or None,
+        nationality=(input.nationality or "").strip() or None,
+        religion=(input.religion or "").strip() or None,
     )
     errors: dict[str, str] = {}
     if not normalized.first_name:
@@ -47,4 +75,6 @@ def validate_registration(input: RegistrationInput) -> ValidationResult:
         errors["email"] = "Enter a valid email address"
     if len(normalized.password) < 8 or not re.search(r"\d", normalized.password):
         errors["password"] = "Use 8 or more characters, including a number."
+    if input.year_level is not None and not 1 <= input.year_level <= 6:
+        errors["year_level"] = "Choose a valid year level."
     return ValidationResult(normalized=normalized, errors=errors)

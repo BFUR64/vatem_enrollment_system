@@ -38,6 +38,12 @@ class EnrollmentRepository:
         cursor = self.connection.execute("DELETE FROM enrollments WHERE user_id=?", (user_id,))
         return cursor.rowcount
 
+    def list_completed_course_codes(self, user_id: int) -> set[str]:
+        rows = self.connection.execute(
+            "SELECT course_code FROM completed_courses WHERE user_id=?", (user_id,)
+        ).fetchall()
+        return {row[0] for row in rows}
+
     def list_students_for_section(self, section_id: int) -> list[User]:
         rows = self.connection.execute(
             """

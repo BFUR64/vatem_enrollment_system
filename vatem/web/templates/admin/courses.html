@@ -1,20 +1,46 @@
 {% extends "admin/base.html" %}
 {% block title %}Courses{% endblock %}
 {% block admin_content %}
-<section class="section-heading-row page-heading"><div><p class="eyebrow">Academic catalog</p><h1>Courses and sections</h1><p class="lede">Inspect schedules and assign each section to an instructor.</p></div></section>
+<section class="section-heading-row page-heading">
+  <div><p class="eyebrow">Academic catalog</p><h1>Courses and sections</h1><p class="lede">Create and maintain course records, class schedules, prerequisites, and instructor assignments.</p></div>
+  <a class="button button-primary" href="{{ url_for('admin.create_course') }}">Add course <span aria-hidden="true">＋</span></a>
+</section>
 <div class="admin-course-list">
 {% for item in courses %}
   <article class="panel admin-course-card">
-    <div class="admin-course-heading"><div><span class="course-code">{{ item.course.code }}</span><h2>{{ item.course.title }}</h2></div><span class="muted">{{ item.sections|length }} {{ 'section' if item.sections|length == 1 else 'sections' }}</span></div>
+    <div class="admin-course-heading">
+      <div><span class="course-code">{{ item.course.code }}</span><h2>{{ item.course.title }}</h2><span class="table-secondary">{{ item.course.units }} units · {{ item.course.department or 'Department not set' }}{% if item.course.year_level %} · Recommended year {{ item.course.year_level }}{% endif %}</span></div>
+      <span class="muted">{{ item.sections|length }} {{ 'section' if item.sections|length == 1 else 'sections' }}</span>
+    </div>
+    {% if item.course.description %}<p>{{ item.course.description }}</p>{% endif %}
+    <div class="table-secondary">Prerequisite: {{ item.course.prerequisite or 'None' }} · Eligible programs: {{ item.course.eligible_programs or 'All programs' }}</div>
+    <div class="form-actions">
+      <a class="button button-secondary button-small" href="{{ url_for('admin.edit_course', code=item.course.code) }}">Edit course</a>
+      <a class="button button-secondary button-small" href="{{ url_for('admin.create_section', code=item.course.code) }}">Add section</a>
+      <form method="post" action="{{ url_for('admin.delete_course', code=item.course.code) }}" onsubmit="return confirm('Delete {{ item.course.code }} and its sections? This is only allowed when no students are enrolled.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger button-small" type="submit">Delete course</button>
+      </form>
+    </div>
     <div class="admin-section-list">
       {% for section in item.sections %}
         <div class="admin-section-row">
-          <div><strong>Section {{ section.label }}</strong><span class="table-secondary">{{ section.days }} · {{ section.start }}–{{ section.end }} · {{ section.room or 'Room TBA' }}</span></div>
-          <form method="post" action="{{ url_for('admin.assign_instructor', section_id=section.id) }}" class="assign-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="instructor-{{ section.id }}">Instructor for {{ item.course.code }} section {{ section.label }}</label><select id="instructor-{{ section.id }}" name="instructor_id"><option value="">Unassigned</option>{% for instructor in instructors %}<option value="{{ instructor.id }}" {{ 'selected' if instructor.id == section.instructor_id }}>{{ instructor.first_name }} {{ instructor.last_name }}</option>{% endfor %}</select><button class="button button-secondary button-small" type="submit">Save</button></form>
+          <div>
+            <strong>Section {{ section.label }}</strong>
+            <span class="table-secondary">{{ section.days }} · {{ section.start }}–{{ section.end }} · {{ section.room or 'Room TBA' }}</span>
+            <span class="table-secondary">{{ section.instructor_first_name or section.instructor or 'No instructor assigned' }}{% if section.instructor_last_name %} {{ section.instructor_last_name }}{% endif %} · {{ section.base_taken + section.live_taken }}/{{ section.capacity }} slots used</span>
+          </div>
+          <div class="form-actions">
+            <a class="button button-secondary button-small" href="{{ url_for('admin.edit_section', section_id=section.id) }}">Edit section</a>
+            <form method="post" action="{{ url_for('admin.delete_section', section_id=section.id) }}" onsubmit="return confirm('Delete this section? It must not have enrolled students.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger button-small" type="submit">Delete</button>
+            </form>
+          </div>
         </div>
-      {% else %}<div class="empty-table">No sections published.</div>{% endfor %}
+      {% else %}<div class="empty-table">No sections published yet.</div>{% endfor %}
     </div>
   </article>
-{% else %}<div class="empty-state"><span class="empty-icon" aria-hidden="true">—</span><h2>No courses published</h2><p>Publish a course before assigning teaching sections.</p></div>{% endfor %}
+{% else %}
+  <div class="empty-state"><span class="empty-icon" aria-hidden="true">—</span><h2>No courses published</h2><p>Add a course to begin building the academic catalog.</p><a class="button button-primary" href="{{ url_for('admin.create_course') }}">Add first course</a></div>
+{% endfor %}
 </div>
 {% endblock %}

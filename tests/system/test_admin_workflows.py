@@ -186,3 +186,112 @@ def test_admin_duplicate_email_edit_is_reported_without_a_500(client, app):
     with app.app_context():
         email = get_db().execute("SELECT email FROM users WHERE id=1").fetchone()[0]
     assert email == "jamie@vatem.edu"
+
+
+def test_admin_can_create_edit_and_delete_course_and_section(client, app):
+    login_as_admin(client)
+    token = csrf_token(client, "/admin/courses/new")
+    created = client.post(
+        "/admin/courses/new",
+        data={
+            "csrf_token": token,
+            "code": "QA210",
+            "title": "Quality Assurance",
+            "units": "3",
+            "department": "Information Technology",
+            "year_level": "2",
+            "prerequisite": "CS100",
+            "eligible_programs": "BS Information Technology",
+            "description": "Software testing fundamentals.",
+        },
+        follow_redirects=True,
+    )
+    assert created.status_code == 200
+    assert b"QA210" in created.data
+
+    token = csrf_token(client, "/admin/courses/QA210/sections/new")
+    created_section = client.post(
+        "/admin/courses/QA210/sections/new",
+        data={
+            "csrf_token": token,
+            "label": "A",
+            "days": "Mon,Wed",
+            "start": "09:00",
+            "end": "10:30",
+            "room": "IT Laboratory 3",
+            "capacity": "25",
+            "instructor_id": "",
+        },
+        follow_redirects=True,
+    )
+    assert created_section.status_code == 200
+    with app.app_context():
+        section_id = get_db().execute(
+            "SELECT id FROM sections WHERE course_code='QA210' AND label='A'"
+        ).fetchone()[0]
+
+    token = csrf_token(client, f"/sections/{section_id}/edit")
+    updated_section = client.post(
+        f"/sections/{section_id}/edit",
+        data={
+            "csrf_token": token,
+            "label": "B",
+            "days": "Tue,Thu",
+            "start": "10:00",
+            "end": "11:30",
+            "room": "IT Laboratory 4",
+            "capacity": "28",
+            "instructor_id": "",
+        },
+        follow_redirects=True,
+    )
+    assert updated_section.status_code == 200
+    with app.app_context():
+        saved = get_db().execute(
+            "SELECT label, days, capacity FROM sections WHERE id=?", (section_id,)
+        ).fetchone()
+    assert tuple(saved) == ("B", "Tue,Thu", 28)
+
+    token = csrf_token(client, "/admin/courses")
+    deleted_section = client.post(
+        f"/admin/sections/{section_id}/delete",
+        data={"csrf_token": token},
+        follow_redirects=True,
+    )
+    assert deleted_section.status_code == 200
+    token = csrf_token(client, "/admin/courses")
+    deleted_course = client.post(
+        "/admin/courses/QA210/delete",
+        data={"csrf_token": token},
+        follow_redirects=True,
+    )
+    assert deleted_course.status_code == 200
+    with app.app_context():
+        assert get_db().execute(
+            "SELECT COUNT(*) FROM courses WHERE code='QA210'"
+        ).fetchone()[0] == 0
+
+
+def test_admin_can_mark_verified_completed_courses(client, app):
+    login_as_admin(client)
+    token = csrf_token(client, "/admin/students/1/edit")
+    response = client.post(
+        "/admin/students/1/edit",
+        data={
+            "csrf_token": token,
+            "first_name": "Jamie",
+            "last_name": "Morgan",
+            "email": "jamie@vatem.edu",
+            "phone": "+639171234567",
+            "program": "BS Computer Science",
+            "year_level": "2",
+            "completed_course_codes": ["CS100", "MATH100", "CS110"],
+        },
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with app.app_context():
+        completed = get_db().execute(
+            "SELECT course_code FROM completed_courses WHERE user_id=1 ORDER BY course_code"
+        ).fetchall()
+    assert [row[0] for row in completed] == ["CS100", "CS110", "MATH100"]

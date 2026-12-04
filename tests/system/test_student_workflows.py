@@ -86,3 +86,57 @@ def test_student_cannot_open_instructor_workspace(client):
     login_as_student(client)
 
     assert client.get("/instructor").status_code == 403
+
+
+def test_student_cannot_enroll_without_verified_prerequisite(client, app):
+    login_as_student(client)
+    with app.app_context():
+        connection = get_db()
+        connection.execute(
+            "UPDATE courses SET prerequisite='CS110', year_level=2, eligible_programs='BS Computer Science' WHERE code='CS201'"
+        )
+        connection.commit()
+    token = csrf_token(client, "/courses/CS201")
+    response = client.post(
+        "/courses/CS201/enroll",
+        data={"csrf_token": token, "section_id": "1"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert b"Complete the prerequisite" in response.data
+
+
+def test_student_must_meet_course_year_level(client, app):
+    login_as_student(client)
+    with app.app_context():
+        connection = get_db()
+        connection.execute(
+            "UPDATE courses SET prerequisite=NULL, year_level=3, eligible_programs=NULL WHERE code='CS201'"
+        )
+        connection.commit()
+    token = csrf_token(client, "/courses/CS201")
+    response = client.post(
+        "/courses/CS201/enroll",
+        data={"csrf_token": token, "section_id": "1"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert b"year level does not meet" in response.data
+
+
+def test_student_must_be_in_an_eligible_program(client, app):
+    login_as_student(client)
+    with app.app_context():
+        connection = get_db()
+        connection.execute(
+            "UPDATE courses SET prerequisite=NULL, year_level=2, eligible_programs='BS Information Technology' WHERE code='CS201'"
+        )
+        connection.commit()
+    token = csrf_token(client, "/courses/CS201")
+    response = client.post(
+        "/courses/CS201/enroll",
+        data={"csrf_token": token, "section_id": "1"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert b"academic program is not eligible" in response.data

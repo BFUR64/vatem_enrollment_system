@@ -16,8 +16,13 @@ design or exact route wording.
 - Student registration, login, profile updates, course browsing, enrollment,
   schedule-conflict checks, capacity checks, and course dropping.
 - Instructor login, assigned-section dashboards, and read-only class rosters.
-- Administrator dashboard, student/instructor account oversight, section
-  instructor assignment, enrollment removal, and read-only database views.
+- Administrator dashboard, student/instructor account oversight, course and
+  section create/edit/delete workflows, instructor assignment, enrollment
+  removal, verified academic history, and read-only database views.
+- Enrollment eligibility checks for verified prerequisites, minimum year level,
+  and permitted academic programs.
+- Expanded student registration/profile fields and a larger demonstration
+  catalog (10 sample courses with matching section offerings).
 - Responsive server-rendered frontend with accessible forms, explicit enrollment
   states, section capacity feedback, weekly calendars, and mobile layouts.
 - Versioned SQLite migrations with a compatibility path for the known legacy
@@ -67,12 +72,15 @@ Create or promote an instructor account through the administrator CLI:
 .venv/bin/python -m flask --app app create-instructor --email instructor@example.test
 ```
 
-Public signup always creates a student account. Administrators assign
-instructors to course sections from the admin course-management page. Students,
-instructors, and administrators are routed to separate workspaces after login;
-role checks are enforced on the server for every protected route.
+Public signup always creates a student account. Administrators maintain courses and sections, assign instructors, and record
+verified student course completions from the admin workspace. Course enrollment
+checks prerequisites, the student's year level, and eligible program settings.
+Students, instructors, and administrators are routed to separate workspaces
+after login; role checks are enforced on the server for every protected route.
+The included catalog is demonstration data and should be replaced with the
+institution's approved courses, schedules, program names, and prerequisites.
 
-See [ADMIN_SETUP.txt](/home/terrance/Documents/SIA/vatem_enrollment/ADMIN_SETUP.txt)
+See [ADMIN_SETUP.txt](ADMIN_SETUP.txt)
 for the backup and administrator setup procedure. Do not run migration or seed
 commands against a valuable database without a backup.
 
@@ -142,9 +150,9 @@ tests/integration              migrations, repositories, and services
 tests/system                   Flask workflows and CLI behavior
 ```
 
-Read [docs/ARCHITECTURE.md](/home/terrance/Documents/SIA/vatem_enrollment/docs/ARCHITECTURE.md),
-[docs/DATA_MODEL.md](/home/terrance/Documents/SIA/vatem_enrollment/docs/DATA_MODEL.md),
-and [docs/DEVELOPMENT.md](/home/terrance/Documents/SIA/vatem_enrollment/docs/DEVELOPMENT.md)
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[docs/DATA_MODEL.md](docs/DATA_MODEL.md),
+and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 for implementation details and maintenance guidance.
 
 ## Scope and limitations

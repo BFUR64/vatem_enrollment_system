@@ -10,6 +10,8 @@ tracks applied files in `schema_migrations`.
 erDiagram
     USERS ||--o{ ENROLLMENTS : owns
     USERS ||--o{ SECTIONS : teaches
+    USERS ||--o{ COMPLETED_COURSES : has
+    COURSES ||--o{ COMPLETED_COURSES : verifies
     COURSES ||--o{ SECTIONS : offers
     SECTIONS ||--o{ ENROLLMENTS : receives
     COURSES ||--o{ ENROLLMENTS : identifies
@@ -39,6 +41,12 @@ erDiagram
         integer base_taken
         integer instructor_id FK
     }
+    COMPLETED_COURSES {
+        integer user_id PK,FK
+        text course_code PK,FK
+        text completed_at
+        integer completed_by FK
+    }
     ENROLLMENTS {
         integer id PK
         integer user_id FK
@@ -67,7 +75,20 @@ student enrollment permissions.
 
 `code` is the primary key. The table stores title, units, description,
 department, year-level metadata, prerequisite text, an availability-pending
-flag, and optional display order.
+flag, optional display order, and `eligible_programs`. Prerequisite codes are
+stored as comma-separated course codes. A blank eligible-program list allows
+all programs; otherwise a student's program must match one of the configured
+values (case-insensitively). `year_level` is treated as the minimum student year
+level permitted to enroll.
+
+### `completed_courses`
+
+This table stores administrator-verified prior course completions. Its primary
+key is `(user_id, course_code)`, so a course can only be recorded once for a
+student. It supports prerequisite checks without treating a student's current
+enrollment as a completed course. `completed_by` records the administrator who
+entered the completion when available. Rows are removed if the student or
+course is deleted.
 
 ### `sections`
 
@@ -112,7 +133,8 @@ reject an enrollment whose `course_code` does not match its referenced
 section.
 
 Migration `004_role_separation.sql` adds the nullable `sections.instructor_id`
-foreign key and its lookup index.
+foreign key and its lookup index. Migration `005_academic_requirements.sql`
+adds course program eligibility and the verified `completed_courses` table.
 
 Foreign keys are enabled per connection. The enrollment table has foreign-key
 references and a unique user/course constraint. Repository and service tests
@@ -122,9 +144,11 @@ exercise those constraints in addition to the domain policy checks.
 
 The enrollment service evaluates a candidate inside a `BEGIN IMMEDIATE`
 transaction after loading the student's current sections. It rejects missing
-or malformed sections, duplicate courses, full sections, and strictly
-overlapping schedules on shared days. Adjacent time intervals are allowed.
-The final insert is still protected by the database constraint.
+or malformed sections, duplicate courses, full sections, strictly overlapping
+schedules on shared days, missing verified prerequisites, a year level below
+the course requirement, and a program outside the course's allowed list.
+Adjacent time intervals are allowed. The final insert is still protected by
+the database constraint.
 
 ## Migration and legacy handling
 

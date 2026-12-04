@@ -7,7 +7,7 @@ from ..repositories.users import UserRepository
 from ..services.auth import AuthService
 from ..services.errors import ConflictError, ValidationServiceError
 from .database import get_db
-
+from ..domain.programs import PROGRAM_OPTIONS
 auth_bp = Blueprint("auth", __name__)
 
 
@@ -40,31 +40,64 @@ def login():
 
 @auth_bp.route("/signup", methods=["GET", "POST"])
 def signup():
-    form = {field: "" for field in ("first_name", "last_name", "phone", "email")}
+    fields = (
+        "first_name", "last_name", "phone", "email", "program", "year_level",
+        "address", "elementary", "secondary", "last_school", "hs_strand", "lrn",
+        "civil_status", "gender", "dob", "pob", "nationality", "religion",
+    )
+    form = {field: "" for field in fields}
     errors = {}
     if request.method == "POST":
-        form = {field: request.form.get(field, "") for field in form}
-        input = RegistrationInput(
-            first_name=form["first_name"],
-            last_name=form["last_name"],
-            phone=form["phone"],
-            email=form["email"],
-            password=request.form.get("password", ""),
-        )
+        form = {field: request.form.get(field, "").strip() for field in fields}
+    if form["program"] not in PROGRAM_OPTIONS:
+        errors["program"] = "Please select a valid academic program."
         try:
-            connection = get_db()
-            user = AuthService(UserRepository(connection), connection).register_student(input)
-        except ValidationServiceError as error:
-            errors = error.errors
-        except ConflictError:
-            errors["email"] = "An account with this email already exists"
-        else:
-            session.clear()
-            session["user_id"] = user.id
-            flash("Welcome to Vatem State University. Your account is ready.", "ok")
-            return redirect(url_for("student.dashboard"))
-    return render_template("signup.html", form=form, errors=errors)
-
+            year_level = int(form["year_level"])
+            if not 1 <= year_level <= 6:
+                raise ValueError
+        except (TypeError, ValueError):
+            year_level = None
+            errors["year_level"] = "Select your current year level."
+        if not errors:
+            input = RegistrationInput(
+                first_name=form["first_name"],
+                last_name=form["last_name"],
+                phone=form["phone"],
+                email=form["email"],
+                password=request.form.get("password", ""),
+                program=form["program"],
+                year_level=year_level,
+                address=form["address"],
+                elementary=form["elementary"],
+                secondary=form["secondary"],
+                last_school=form["last_school"],
+                hs_strand=form["hs_strand"],
+                lrn=form["lrn"],
+                civil_status=form["civil_status"],
+                gender=form["gender"],
+                dob=form["dob"],
+                pob=form["pob"],
+                nationality=form["nationality"],
+                religion=form["religion"],
+            )
+            try:
+                connection = get_db()
+                user = AuthService(UserRepository(connection), connection).register_student(input)
+            except ValidationServiceError as error:
+                errors.update(error.errors)
+            except ConflictError:
+                errors["email"] = "An account with this email already exists"
+            else:
+                session.clear()
+                session["user_id"] = user.id
+                flash("Welcome to Vatem State University. Your account is ready.", "ok")
+                return redirect(url_for("student.dashboard"))
+    return render_template(
+    "signup.html",
+    form=form,
+    errors=errors,
+    program_options=PROGRAM_OPTIONS
+)
 
 @auth_bp.post("/logout")
 def logout():

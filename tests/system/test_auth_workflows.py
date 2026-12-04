@@ -54,6 +54,8 @@ def test_registration_logs_in_and_logout_clears_session(client):
             "phone": "+63 917 123 4567",
             "email": "ana@example.test",
             "password": "secret123",
+            "program": "BS Information Technology",
+            "year_level": "1",
         },
         follow_redirects=True,
     )
@@ -93,6 +95,8 @@ def test_login_rejects_bad_password(client):
                 "phone": "+63 917 123 4567",
                 "email": "ana@example.test",
                 "password": "secret123",
+                "program": "BS Information Technology",
+                "year_level": "1",
             },
         ),
     ],

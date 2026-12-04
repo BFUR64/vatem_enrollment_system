@@ -1,15 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Profile{% endblock %}
 {% block content %}
-<section class="page-hero page-hero-compact"><div><p class="eyebrow">Account settings</p><h1>Your profile</h1><p class="lede">Keep your contact details current so university records stay accurate.</p></div><span class="avatar avatar-large" aria-hidden="true">{{ current_user.first_name[:1] }}{{ current_user.last_name[:1] }}</span></section>
+<section class="page-hero page-hero-compact"><div><p class="eyebrow">Account settings</p><h1>Your profile</h1><p class="lede">Keep your contact and personal details current so university records stay accurate.</p></div><span class="avatar avatar-large" aria-hidden="true">{{ current_user.first_name[:1] }}{{ current_user.last_name[:1] }}</span></section>
 <form method="post" class="panel stack-form profile-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="section-heading"><p class="eyebrow">Academic record</p><h2>Enrollment profile</h2></div>
+  <div class="form-grid form-grid-two">
+    <div class="field-group"><label for="student_id">Student ID</label><input id="student_id" value="{{ profile.student_id or 'Not assigned' }}" disabled></div>
+    <div class="field-group"><label for="program">Program</label><input id="program" value="{{ profile.program or 'Not provided' }}" disabled></div>
+    <div class="field-group"><label for="year_level">Year level</label><input id="year_level" value="{{ profile.year_level or 'Not provided' }}" disabled></div>
+  </div>
   <div class="section-heading"><p class="eyebrow">Personal details</p><h2>Profile information</h2></div>
   <div class="form-grid form-grid-two">
-  {% for field, label, input_type in (("first_name", "First name", "text"), ("last_name", "Last name", "text"), ("email", "Email address", "email"), ("phone", "Phone number", "tel"), ("program", "Program", "text"), ("address", "Address", "text")) %}
-    <div class="field-group"><label for="{{ field }}">{{ label }}</label><input id="{{ field }}" type="{{ input_type }}" name="{{ field }}" value="{{ profile|attr(field) or '' }}" autocomplete="{{ field }}"></div>
+  {% for field, label, input_type in (("first_name", "First name", "text"), ("last_name", "Last name", "text"), ("email", "Email address", "email"), ("phone", "Phone number", "tel"), ("address", "Present address", "text"), ("dob", "Date of birth", "date"), ("pob", "Place of birth", "text"), ("gender", "Gender", "text"), ("civil_status", "Civil status", "text"), ("nationality", "Nationality", "text"), ("religion", "Religion", "text"), ("lrn", "Learner reference number (LRN)", "text"), ("elementary", "Elementary school", "text"), ("secondary", "Junior high school", "text"), ("hs_strand", "Senior high school strand", "text"), ("last_school", "Last school attended", "text")) %}
+    <div class="field-group"><label for="{{ field }}">{{ label }}</label><input id="{{ field }}" type="{{ input_type }}" name="{{ field }}" value="{{ profile|attr(field) or '' }}" {{ 'required' if field in ('first_name', 'last_name', 'email') }}></div>
   {% endfor %}
   </div>
-  <div class="form-actions"><span class="field-hint">Changes are saved to your student record.</span><button class="button button-primary" type="submit">Save changes <span aria-hidden="true">→</span></button></div>
+  <div class="form-actions"><span class="field-hint">Program and year level changes must be updated by an administrator.</span><button class="button button-primary" type="submit">Save changes <span aria-hidden="true">→</span></button></div>
 </form>
 {% endblock %}

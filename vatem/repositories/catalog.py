@@ -17,6 +17,7 @@ def course_from_row(row: sqlite3.Row) -> Course:
         prerequisite=row["prerequisite"],
         availability_pending=bool(row["availability_pending"]),
         sort_order=row["sort_order"],
+        eligible_programs=row["eligible_programs"],
     )
 
 
@@ -54,6 +55,10 @@ class CatalogRepository:
     def list_courses(self) -> list[Course]:
         rows = self.connection.execute("SELECT * FROM courses ORDER BY sort_order, code").fetchall()
         return [course_from_row(row) for row in rows]
+
+    def get_course(self, course_code: str) -> Course | None:
+        row = self.connection.execute("SELECT * FROM courses WHERE code=?", (course_code,)).fetchone()
+        return course_from_row(row) if row else None
 
     def get_section(self, section_id: int) -> Section | None:
         row = self.connection.execute(
