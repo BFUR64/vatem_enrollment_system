@@ -24,7 +24,10 @@ def test_unauthenticated_user_is_redirected_from_dashboard(client):
 def test_post_without_csrf_token_is_rejected(client):
     response = client.post(
         "/login",
-        data={"email": "jamie@vatem.edu", "password": "safe-test-password1"},
+        data={
+            "email": "jamie@vatem.edu",
+            "password": "safe-test-password1"
+        },
     )
 
     assert response.status_code == 400
@@ -45,6 +48,7 @@ def test_post_with_invalid_csrf_token_is_rejected(client):
 
 def test_registration_logs_in_and_logout_clears_session(client):
     token = csrf_token(client, "/signup")
+
     response = client.post(
         "/signup",
         data={
@@ -54,6 +58,7 @@ def test_registration_logs_in_and_logout_clears_session(client):
             "phone": "+63 917 123 4567",
             "email": "ana@example.test",
             "password": "secret123",
+            "confirm_password": "secret123",
             "program": "BS Information Technology",
             "year_level": "1",
         },
@@ -63,17 +68,29 @@ def test_registration_logs_in_and_logout_clears_session(client):
     assert response.status_code == 200
     assert b"Welcome" in response.data
     assert client.get("/dashboard").status_code == 200
+
     assert client.post("/logout").status_code == 400
+
     token = csrf_token(client, "/dashboard")
-    assert client.post("/logout", data={"csrf_token": token}).status_code == 302
+
+    assert client.post(
+        "/logout",
+        data={"csrf_token": token}
+    ).status_code == 302
+
     assert client.get("/dashboard").status_code == 302
 
 
 def test_login_rejects_bad_password(client):
     token = csrf_token(client, "/login")
+
     response = client.post(
         "/login",
-        data={"csrf_token": token, "email": "jamie@vatem.edu", "password": "wrong"},
+        data={
+            "csrf_token": token,
+            "email": "jamie@vatem.edu",
+            "password": "wrong"
+        },
     )
 
     assert response.status_code == 200
@@ -85,7 +102,10 @@ def test_login_rejects_bad_password(client):
     [
         (
             "/login",
-            {"email": "jamie@vatem.edu", "password": "safe-test-password1"},
+            {
+                "email": "jamie@vatem.edu",
+                "password": "safe-test-password1"
+            },
         ),
         (
             "/signup",
@@ -95,6 +115,7 @@ def test_login_rejects_bad_password(client):
                 "phone": "+63 917 123 4567",
                 "email": "ana@example.test",
                 "password": "secret123",
+                "confirm_password": "secret123",
                 "program": "BS Information Technology",
                 "year_level": "1",
             },

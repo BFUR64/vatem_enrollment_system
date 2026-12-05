@@ -1,5 +1,7 @@
 import re
 
+from vatem.web.database import get_db
+
 
 def csrf_token(client, path):
     response = client.get(path)

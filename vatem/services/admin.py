@@ -34,14 +34,78 @@ class AdminService:
             raise AuthorizationError("administrator access required")
         return admin
 
+    def _ensure_instructor_schedule_available(
+        self, instructor_id: int | None, section_values: dict, exclude_section_id: int | None = None
+    ) -> None:
+        if instructor_id is None:
+            return
+        conflict = self.admin_repository.find_instructor_schedule_conflict(
+            instructor_id=instructor_id,
+            days=section_values["days"],
+            start=section_values["start"],
+            end=section_values["end"],
+            exclude_section_id=exclude_section_id,
+        )
+        if conflict is not None:
+            raise ConflictError(
+                f"Instructor already has a schedule during {conflict['days']} "
+                f"{conflict['start']}–{conflict['end']} for "
+                f"{conflict['course_code']} Section {conflict['label']}."
+            )
+
     def update_student(
-        self, admin_id: int, student_id: int, changes,
+        self,
+        admin_id: int,
+        student_id: int,
+        changes,
         completed_course_codes: list[str] | None = None,
     ) -> User:
+        """Update a student record after validating any supplied fields."""
         self._require_admin(admin_id)
         student = self.users.get_by_id(student_id)
         if student is None or student.role != "student":
             raise NotFoundError("student not found")
+
+        changes = dict(changes)
+
+        if "program" in changes:
+            program = str(changes.get("program") or "").strip()
+            if program not in PROGRAM_OPTIONS:
+                raise ValueError("Please select a valid academic program.")
+            changes["program"] = program
+
+        if "year_level" in changes:
+            raw_year = changes.get("year_level")
+            if raw_year in (None, ""):
+                changes["year_level"] = None
+            else:
+                try:
+                    year_level = int(raw_year)
+                except (TypeError, ValueError) as error:
+                    raise ValueError("Year level must be a number from 1 to 6.") from error
+                if not 1 <= year_level <= 6:
+                    raise ValueError("Year level must be between 1 and 6.")
+                changes["year_level"] = year_level
+
+        if "email" in changes:
+            email = normalize_email(str(changes.get("email") or ""))
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+                raise ValueError("Please enter a valid email address.")
+            changes["email"] = email
+
+        if "phone" in changes:
+            raw_phone = str(changes.get("phone") or "").strip()
+            if not raw_phone:
+                changes["phone"] = None
+            else:
+                phone = re.sub(r"[\s\-()]", "", raw_phone)
+                if not re.fullmatch(r"\+\d{6,15}", phone):
+                    raise ValueError(
+                        "Enter a valid phone number with country code, "
+                        "e.g. +639171234567."
+                    )
+                changes["phone"] = phone
+
         try:
             with transaction(self.connection):
                 updated = self.users.update_fields(student_id, changes)
@@ -54,6 +118,82 @@ class AdminService:
             if "UNIQUE" in str(error).upper():
                 raise ConflictError("email already exists") from error
             raise
+
+    def create_instructor_account(
+        self,
+        admin_id: int,
+        email: str,
+        password: str,
+        first_name: str,
+        last_name: str,
+    ) -> User:
+        """Create a new instructor without silently changing an existing user's role."""
+        self._require_admin(admin_id)
+        first_name = first_name.strip()
+        last_name = last_name.strip()
+        email = normalize_email(email)
+        if not first_name or not last_name:
+            raise ValueError("Instructor first and last names are required.")
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValueError("Please enter a valid instructor email address.")
+        if len(password) < 12:
+            raise ValueError("Use an instructor password of at least 12 characters.")
+        if self.users.get_by_email(email) is not None:
+            raise ConflictError("An account with that email already exists.")
+        password_hash = generate_password_hash(password)
+        try:
+            with transaction(self.connection):
+                return self.users.create_instructor(
+                    email, password_hash, first_name, last_name
+                )
+        except sqlite3.IntegrityError as error:
+            if "UNIQUE" in str(error).upper():
+                raise ConflictError("An account with that email already exists.") from error
+            raise
+
+    def update_instructor(
+        self, admin_id: int, instructor_id: int, changes: dict
+    ) -> User:
+        self._require_admin(admin_id)
+        instructor = self.users.get_by_id(instructor_id)
+        if instructor is None or instructor.role != "instructor":
+            raise NotFoundError("instructor not found")
+
+        allowed = {"first_name", "last_name", "email"}
+        changes = {key: value for key, value in dict(changes).items() if key in allowed}
+        for field in ("first_name", "last_name"):
+            value = str(changes.get(field, getattr(instructor, field)) or "").strip()
+            if not value:
+                raise ValueError(f"Instructor {field.replace('_', ' ')} is required.")
+            changes[field] = value
+
+        email = normalize_email(str(changes.get("email", instructor.email) or ""))
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValueError("Please enter a valid instructor email address.")
+        existing = self.users.get_by_email(email)
+        if existing is not None and existing.id != instructor_id:
+            raise ConflictError("An account with that email already exists.")
+        changes["email"] = email
+        try:
+            with transaction(self.connection):
+                return self.users.update_fields(instructor_id, changes)
+        except sqlite3.IntegrityError as error:
+            if "UNIQUE" in str(error).upper():
+                raise ConflictError("An account with that email already exists.") from error
+            raise
+
+    def delete_instructor(self, admin_id: int, instructor_id: int) -> bool:
+        self._require_admin(admin_id)
+        instructor = self.users.get_by_id(instructor_id)
+        if instructor is None or instructor.role != "instructor":
+            raise NotFoundError("instructor not found")
+        if self.admin_repository.instructor_has_sections(instructor_id):
+            raise ConflictError(
+                "This instructor is assigned to one or more sections. "
+                "Reassign those sections before deleting the account."
+            )
+        with transaction(self.connection):
+            return self.users.delete_instructor(instructor_id)
 
     def delete_student(self, admin_id: int, student_id: int) -> bool:
         self._require_admin(admin_id)
@@ -303,6 +443,7 @@ class AdminService:
         if not self.admin_repository.course_exists(course_code):
             raise NotFoundError("course not found")
         section = self._section_values(values, self.users.get_by_id)
+        self._ensure_instructor_schedule_available(section["instructor_id"], section)
         try:
             with transaction(self.connection):
                 return self.admin_repository.create_section(course_code, section)
@@ -319,6 +460,9 @@ class AdminService:
         section = self._section_values(values, self.users.get_by_id)
         if section["capacity"] < current["base_taken"] + current["live_taken"]:
             raise ValueError("Capacity cannot be lower than the number of students already assigned.")
+        self._ensure_instructor_schedule_available(
+            section["instructor_id"], section, exclude_section_id=section_id
+        )
         try:
             with transaction(self.connection):
                 return self.admin_repository.update_section(section_id, section)
@@ -340,11 +484,17 @@ class AdminService:
         self, admin_id: int, section_id: int, instructor_id: int | None
     ) -> bool:
         self._require_admin(admin_id)
-        if not self.admin_repository.section_exists(section_id):
+        section = self.admin_repository.get_section(section_id)
+        if section is None:
             raise NotFoundError("section not found")
         if instructor_id is not None:
             instructor = self.users.get_by_id(instructor_id)
             if instructor is None or instructor.role != "instructor":
                 raise NotFoundError("instructor not found")
+        self._ensure_instructor_schedule_available(
+            instructor_id,
+            {"days": section["days"], "start": section["start"], "end": section["end"]},
+            exclude_section_id=section_id,
+        )
         with transaction(self.connection):
             return self.admin_repository.assign_instructor(section_id, instructor_id)

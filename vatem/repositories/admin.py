@@ -251,6 +251,41 @@ class AdminRepository:
         )
         return cursor.rowcount > 0
 
+    def find_instructor_schedule_conflict(
+        self,
+        instructor_id: int,
+        days: str,
+        start: str,
+        end: str,
+        exclude_section_id: int | None = None,
+    ):
+        """Return an already-assigned section that overlaps the proposed schedule, if any."""
+        rows = self.connection.execute(
+            """
+            SELECT id, course_code, label, days, start, end
+            FROM sections
+            WHERE instructor_id=? AND (? IS NULL OR id<>?)
+            ORDER BY id
+            """,
+            (instructor_id, exclude_section_id, exclude_section_id),
+        ).fetchall()
+        proposed_days = {part.strip()[:3].title() for part in str(days).split(",") if part.strip()}
+        for row in rows:
+            existing_days = {
+                part.strip()[:3].title()
+                for part in str(row["days"]).split(",")
+                if part.strip()
+            }
+            overlaps_time = str(start) < str(row["end"]) and str(row["start"]) < str(end)
+            if proposed_days.intersection(existing_days) and overlaps_time:
+                return row
+        return None
+
+    def instructor_has_sections(self, instructor_id: int) -> bool:
+        return self.connection.execute(
+            "SELECT 1 FROM sections WHERE instructor_id=? LIMIT 1", (instructor_id,)
+        ).fetchone() is not None
+
     def table_overview(self):
         table_names = ("users", "courses", "sections", "enrollments", "completed_courses")
         return [

@@ -14,8 +14,8 @@
 
 <section class="content-section">
   <div class="section-heading-row"><div><p class="eyebrow">Class roster</p><h2>Enrolled students</h2></div><span class="muted">{{ assignment.section.room or 'Room TBA' }}</span></div>
-  <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Program</th><th>Contact</th></tr></thead><tbody>
-  {% for student in roster %}<tr><td><span class="table-primary">{{ student.first_name }} {{ student.last_name }}</span><span class="table-secondary">{{ student.email }}</span></td><td>{{ student.student_id or '—' }}</td><td>{{ student.program or '—' }}</td><td>{{ student.phone or '—' }}</td></tr>{% else %}<tr><td colspan="4"><div class="empty-table">No students are enrolled in this section yet.</div></td></tr>{% endfor %}
+  <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Program</th></tr></thead><tbody>
+  {% for student in roster %}<tr><td><span class="table-primary">{{ student.first_name }} {{ student.last_name }}</span></td><td>{{ student.student_id or '—' }}</td><td>{{ student.program or '—' }}</td></tr>{% else %}<tr><td colspan="3"><div class="empty-table">No students are enrolled in this section yet.</div></td></tr>{% endfor %}
   </tbody></table></div></div>
 </section>
 {% endblock %}

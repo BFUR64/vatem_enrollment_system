@@ -70,7 +70,7 @@ def validate_registration(input: RegistrationInput) -> ValidationResult:
     if not normalized.last_name:
         errors["last_name"] = "Required"
     if not re.fullmatch(r"\+\d{6,15}", normalized.phone):
-        errors["phone"] = "Include your country code, e.g. +1"
+        errors["phone"] = "Enter a valid phone number with country code, e.g. +639171234567."
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", normalized.email):
         errors["email"] = "Enter a valid email address"
     if len(normalized.password) < 8 or not re.search(r"\d", normalized.password):

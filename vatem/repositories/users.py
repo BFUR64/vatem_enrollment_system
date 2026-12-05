@@ -130,6 +130,12 @@ class UserRepository:
         )
         return cursor.rowcount > 0
 
+    def delete_instructor(self, user_id: int) -> bool:
+        cursor = self.connection.execute(
+            "DELETE FROM users WHERE id=? AND role='instructor'", (user_id,)
+        )
+        return cursor.rowcount > 0
+
     def create_admin(self, email: str, password_hash: str, first_name: str, last_name: str) -> User:
         cursor = self.connection.execute(
             """

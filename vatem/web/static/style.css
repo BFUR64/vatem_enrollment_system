@@ -238,6 +238,9 @@ tr:last-child td { border-bottom: 0; }
 .auth-switch a { color: var(--green); font-weight: 700; }
 .form-grid { display: grid; gap: 1rem; }
 .form-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid-full {
+    grid-column: 1 / -1;
+}
 .form-actions { padding-top: .8rem; border-top: 1px solid var(--line); }
 .profile-form { max-width: 820px; }
 .empty-state { display: grid; min-height: 220px; grid-column: 1 / -1; place-items: center; align-content: center; padding: 2rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: rgba(255, 255, 255, .45); text-align: center; }

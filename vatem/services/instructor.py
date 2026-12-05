@@ -30,7 +30,7 @@ class InstructorService:
                 TeachingSection(
                     course=course,
                     section=section,
-                    roster_count=len(self.enrollments.list_students_for_section(section.id)),
+                    roster_count=self.enrollments.count_students_for_section(section.id),
                 )
             )
         return teaching
@@ -48,4 +48,4 @@ class InstructorService:
         )
         if assignment is None:
             raise NotFoundError("teaching section not found")
-        return assignment, self.enrollments.list_students_for_section(section_id)
+        return assignment, self.enrollments.list_roster_students_for_section(section_id)

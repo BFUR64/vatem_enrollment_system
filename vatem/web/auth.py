@@ -45,26 +45,52 @@ def signup():
         "address", "elementary", "secondary", "last_school", "hs_strand", "lrn",
         "civil_status", "gender", "dob", "pob", "nationality", "religion",
     )
+
     form = {field: "" for field in fields}
     errors = {}
+
     if request.method == "POST":
-        form = {field: request.form.get(field, "").strip() for field in fields}
-    if form["program"] not in PROGRAM_OPTIONS:
-        errors["program"] = "Please select a valid academic program."
+
+        # Retrieve submitted form information
+        form = {
+            field: request.form.get(field, "").strip()
+            for field in fields
+        }
+
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        # 1. Validate academic program
+        if form["program"] not in PROGRAM_OPTIONS:
+            errors["program"] = "Please select a valid academic program."
+
+        # 2. Validate year level
         try:
             year_level = int(form["year_level"])
+
             if not 1 <= year_level <= 6:
                 raise ValueError
+
         except (TypeError, ValueError):
             year_level = None
-            errors["year_level"] = "Select your current year level."
+            errors["year_level"] = "Please select a valid year level."
+
+        # 3. Validate password confirmation
+        if not password:
+            errors["password"] = "Password is required."
+
+        if password != confirm_password:
+            errors["confirm_password"] = "Passwords do not match."
+
+        # 4. Continue only if initial validation passes
         if not errors:
-            input = RegistrationInput(
+
+            registration_input = RegistrationInput(
                 first_name=form["first_name"],
                 last_name=form["last_name"],
                 phone=form["phone"],
                 email=form["email"],
-                password=request.form.get("password", ""),
+                password=password,
                 program=form["program"],
                 year_level=year_level,
                 address=form["address"],
@@ -80,24 +106,41 @@ def signup():
                 nationality=form["nationality"],
                 religion=form["religion"],
             )
+
             try:
                 connection = get_db()
-                user = AuthService(UserRepository(connection), connection).register_student(input)
+
+                user = AuthService(
+                    UserRepository(connection),
+                    connection
+                ).register_student(registration_input)
+
             except ValidationServiceError as error:
                 errors.update(error.errors)
+
             except ConflictError:
-                errors["email"] = "An account with this email already exists"
+                errors["email"] = (
+                    "This email address is already registered. "
+                    "Please use another email."
+                )
+
             else:
                 session.clear()
                 session["user_id"] = user.id
-                flash("Welcome to Vatem State University. Your account is ready.", "ok")
+
+                flash(
+                    "Welcome to Vatem State University. Your account is ready.",
+                    "ok"
+                )
+
                 return redirect(url_for("student.dashboard"))
+
     return render_template(
-    "signup.html",
-    form=form,
-    errors=errors,
-    program_options=PROGRAM_OPTIONS
-)
+        "signup.html",
+        form=form,
+        errors=errors,
+        program_options=PROGRAM_OPTIONS
+    )
 
 @auth_bp.post("/logout")
 def logout():

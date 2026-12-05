@@ -108,3 +108,17 @@ def test_transaction_rolls_back_on_error(connection):
         ).fetchone()[0]
         == 0
     )
+
+
+
+def test_instructor_roster_projection_contains_only_necessary_fields(connection):
+    student = UserRepository(connection).get_by_email("jamie@vatem.edu")
+    section_id = connection.execute(
+        "SELECT id FROM sections WHERE course_code='CS110' AND label='A'"
+    ).fetchone()[0]
+    roster = EnrollmentRepository(connection).list_roster_students_for_section(section_id)
+    assert roster
+    keys = set(roster[0].keys())
+    assert {"first_name", "last_name", "student_id", "program"} <= keys
+    assert "email" not in keys
+    assert "phone" not in keys
