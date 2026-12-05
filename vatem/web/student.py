@@ -80,9 +80,9 @@ def enroll(code):
     if candidate is None or candidate.course_code != code:
         flash("Choose a valid section first.", "warn")
         return redirect(url_for("student.course_detail", code=code))
-    result = EnrollmentService(connection, catalog, enrollments).enroll(
-        g.current_user.id, section_id
-    )
+    result = EnrollmentService(
+        connection, catalog, enrollments, UserRepository(connection)
+    ).enroll(g.current_user.id, section_id)
     if result.code == "enrolled":
         flash(f"You are now enrolled in {code}.", "ok")
         return redirect(url_for("student.calendar"))
@@ -90,6 +90,13 @@ def enroll(code):
         "duplicate_course": f"You are already enrolled in {code}.",
         "full": "This section is full.",
         "schedule_conflict": f"This section conflicts with {result.conflicting_course_code}.",
+        "prerequisite_required": (
+            "Complete the prerequisite course(s) first: "
+            + ", ".join(result.required_prerequisites)
+            + "."
+        ),
+        "year_level_not_met": "Your year level does not meet the requirement for this course.",
+        "program_not_eligible": "Your academic program is not eligible for this course.",
         "missing": "That section no longer exists.",
     }.get(result.code, "Enrollment could not be completed.")
     flash(message, "warn")
@@ -118,9 +125,9 @@ def enrolled():
 @student_required
 def drop(code):
     connection, _, _, enrollments = _repositories()
-    EnrollmentService(connection, CatalogRepository(connection), enrollments).drop(
-        g.current_user.id, code
-    )
+    EnrollmentService(
+        connection, CatalogRepository(connection), enrollments, UserRepository(connection)
+    ).drop(g.current_user.id, code)
     flash(f"{code} was dropped from your enrollment.", "ok")
     return redirect(url_for("student.calendar"))
 
@@ -129,9 +136,14 @@ def drop(code):
 @student_required
 def profile():
     if request.method == "POST":
+        profile_fields = (
+            "first_name", "last_name", "address", "email", "phone", "elementary",
+            "secondary", "last_school", "hs_strand", "lrn", "civil_status", "gender",
+            "dob", "pob", "nationality", "religion",
+        )
         changes = {
             key: request.form.get(key, "").strip() or None
-            for key in ("first_name", "last_name", "address", "email", "phone", "program")
+            for key in profile_fields
             if key in request.form
         }
         try:
@@ -139,6 +151,9 @@ def profile():
             ProfileService(UserRepository(connection), connection).update(
                 g.current_user.id, ProfileChanges(changes)
             )
+        except ValueError as error:
+            flash(str(error), "warn")
+            return redirect(url_for("student.profile"))
         except Exception as error:
             if "UNIQUE" in str(error).upper():
                 flash("That email is already used by another account.", "warn")

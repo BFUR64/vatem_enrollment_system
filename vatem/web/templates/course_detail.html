@@ -7,6 +7,11 @@
     <span class="course-code">{{ item.course.code }}</span>
     <h1>{{ item.course.title }}</h1>
     <p class="lede">{{ item.course.description or 'Choose a section that fits your schedule.' }}</p>
+    <div class="table-secondary">
+      {% if item.course.prerequisite %}<span>Prerequisite: {{ item.course.prerequisite }}.</span>{% endif %}
+      {% if item.course.year_level %}<span>Minimum year level: {{ item.course.year_level }} and above.</span>{% endif %}
+      {% if item.course.eligible_programs %}<span>Eligible programs: {{ item.course.eligible_programs }}.</span>{% endif %}
+    </div>
   </div>
   <div class="detail-summary"><strong>{{ item.course.units }}</strong><span>units</span><strong>{{ item.sections|length }}</strong><span>sections</span></div>
 </section>

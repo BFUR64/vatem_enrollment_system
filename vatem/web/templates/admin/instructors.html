@@ -1,8 +1,70 @@
 {% extends "admin/base.html" %}
 {% block title %}Instructors{% endblock %}
 {% block admin_content %}
-<section class="section-heading-row page-heading"><div><p class="eyebrow">People</p><h1>Instructors</h1><p class="lede">Review teaching accounts and the sections assigned to them.</p></div></section>
-<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Instructor</th><th>Email</th><th>Assigned sections</th></tr></thead><tbody>
-{% for instructor in instructors %}<tr><td><span class="table-primary">{{ instructor.first_name }} {{ instructor.last_name }}</span></td><td>{{ instructor.email }}</td><td>{{ instructor.assigned_section_count }}</td></tr>{% else %}<tr><td colspan="3"><div class="empty-table">No instructor accounts have been created.</div></td></tr>{% endfor %}
-</tbody></table></div></div>
+<section class="section-heading-row page-heading">
+  <div>
+    <p class="eyebrow">People</p>
+    <h1>Instructors</h1>
+    <p class="lede">Create and maintain instructor accounts, and review their assigned teaching sections.</p>
+  </div>
+</section>
+
+<form method="post" action="{{ url_for('admin.instructors') }}" class="panel stack-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="section-heading">
+    <p class="eyebrow">New account</p>
+    <h2>Create instructor account</h2>
+  </div>
+  <div class="form-grid form-grid-two">
+    <div class="field-group">
+      <label for="first_name">First name</label>
+      <input id="first_name" name="first_name" value="{{ form_data.get('first_name', '') if form_data else '' }}" required>
+    </div>
+    <div class="field-group">
+      <label for="last_name">Last name</label>
+      <input id="last_name" name="last_name" value="{{ form_data.get('last_name', '') if form_data else '' }}" required>
+    </div>
+    <div class="field-group">
+      <label for="email">Email address</label>
+      <input id="email" type="email" name="email" value="{{ form_data.get('email', '') if form_data else '' }}" required>
+    </div>
+    <div class="field-group">
+      <label for="password">Temporary password</label>
+      <input id="password" type="password" name="password" minlength="12" autocomplete="new-password" required>
+      <p class="field-hint">Use at least 12 characters. Share the temporary password securely with the instructor.</p>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">Create instructor</button>
+  </div>
+</form>
+
+<section class="content-section">
+  <div class="section-heading-row">
+    <div><p class="eyebrow">Teaching staff</p><h2>Instructor accounts</h2></div>
+  </div>
+  <div class="table-card"><div class="table-scroll"><table>
+    <thead><tr><th>Instructor</th><th>Email</th><th>Assigned sections</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for instructor in instructors %}
+      <tr>
+        <td><span class="table-primary">{{ instructor.first_name }} {{ instructor.last_name }}</span></td>
+        <td>{{ instructor.email }}</td>
+        <td>{{ instructor.assigned_section_count }}</td>
+        <td>
+          <div class="form-actions">
+            <a class="button button-secondary button-small" href="{{ url_for('admin.edit_instructor', instructor_id=instructor.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.delete_instructor', instructor_id=instructor.id) }}" onsubmit="return confirm('Delete this instructor account? Reassign all sections first.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button-danger button-small" type="submit">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4"><div class="empty-table">No instructor accounts have been created.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div></div>
+</section>
 {% endblock %}

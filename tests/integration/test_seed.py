@@ -30,8 +30,11 @@ def test_seed_demo_data_is_explicit_and_repeatable(tmp_path):
     assert connection.execute(
         "SELECT instructor_id FROM sections WHERE course_code='CS110'"
     ).fetchone()[0] == instructor_id(connection)
-    assert connection.execute("SELECT COUNT(*) FROM courses").fetchone()[0] == 4
-    assert connection.execute("SELECT COUNT(*) FROM sections").fetchone()[0] == 6
+    assert connection.execute("SELECT COUNT(*) FROM courses").fetchone()[0] == 10
+    assert connection.execute("SELECT COUNT(*) FROM sections").fetchone()[0] == 13
+    assert connection.execute(
+        "SELECT COUNT(*) FROM completed_courses WHERE user_id=(SELECT id FROM users WHERE email='jamie@vatem.edu')"
+    ).fetchone()[0] == 2
     assert connection.execute("SELECT COUNT(*) FROM enrollments").fetchone()[0] == 2
     connection.close()
 

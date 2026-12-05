@@ -41,6 +41,7 @@ class Course:
     prerequisite: str | None = None
     availability_pending: bool = False
     sort_order: int | None = None
+    eligible_programs: str | None = None
 
 
 @dataclass(frozen=True)

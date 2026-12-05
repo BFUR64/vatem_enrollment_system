@@ -19,16 +19,22 @@ def test_upgrade_from_empty_database_creates_schema(tmp_path):
         "002_indexes_and_integrity.sql",
         "003_enrollment_consistency.sql",
         "004_role_separation.sql",
+        "005_academic_requirements.sql",
     )
     tables = {
         row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }
-    assert {"schema_migrations", "users", "courses", "sections", "enrollments"} <= tables
+    assert {
+        "schema_migrations", "users", "courses", "sections", "enrollments",
+        "completed_courses",
+    } <= tables
     assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     columns = {row[1] for row in connection.execute("PRAGMA table_info(users)")}
     assert {"role", "email", "password_hash"} <= columns
     section_columns = {row[1] for row in connection.execute("PRAGMA table_info(sections)")}
     assert "instructor_id" in section_columns
+    course_columns = {row[1] for row in connection.execute("PRAGMA table_info(courses)")}
+    assert "eligible_programs" in course_columns
     indexes = {row[1] for row in connection.execute("PRAGMA index_list(enrollments)")}
     assert {"idx_enrollments_user_id", "idx_enrollments_course_code"} <= indexes
     section_indexes = {row[1] for row in connection.execute("PRAGMA index_list(sections)")}

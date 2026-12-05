@@ -35,7 +35,13 @@ def test_importing_app_does_not_create_database(tmp_path):
     database_path = isolated_root / "vatem.db"
     env = os.environ.copy()
     repository_root = Path(__file__).resolve().parents[2]
-    env["PYTHONPATH"] = os.pathsep.join((str(isolated_root), str(repository_root)))
+    dependency_paths = [
+        entry for entry in sys.path
+        if "site-packages" in entry or "dist-packages" in entry
+    ]
+    env["PYTHONPATH"] = os.pathsep.join(
+        (str(isolated_root), str(repository_root), *dependency_paths)
+    )
     env.pop("COVERAGE_PROCESS_START", None)
     env.pop("COVERAGE_PROCESS_CONFIG", None)
     for key in ("COV_CORE_SOURCE", "COV_CORE_CONFIG", "COV_CORE_DATAFILE", "COV_CORE_BRANCH"):

@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block title %}Edit instructor{% endblock %}
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.instructors') }}">← Back to instructors</a>
+<section class="section-heading page-heading">
+  <p class="eyebrow">Teaching staff</p>
+  <h1>Edit instructor account</h1>
+  <p class="lede">Update the instructor's name and email address.</p>
+</section>
+<form method="post" class="panel stack-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid form-grid-two">
+    <div class="field-group">
+      <label for="first_name">First name</label>
+      <input id="first_name" name="first_name" value="{{ form_data.get('first_name', instructor.first_name) if form_data else instructor.first_name }}" required>
+    </div>
+    <div class="field-group">
+      <label for="last_name">Last name</label>
+      <input id="last_name" name="last_name" value="{{ form_data.get('last_name', instructor.last_name) if form_data else instructor.last_name }}" required>
+    </div>
+    <div class="field-group">
+      <label for="email">Email address</label>
+      <input id="email" type="email" name="email" value="{{ form_data.get('email', instructor.email) if form_data else instructor.email }}" required>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="button button-ghost" href="{{ url_for('admin.instructors') }}">Cancel</a>
+    <button class="button button-primary" type="submit">Save instructor</button>
+  </div>
+</form>
+{% endblock %}

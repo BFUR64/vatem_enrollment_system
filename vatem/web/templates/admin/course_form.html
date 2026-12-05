@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit course' if course else 'Add course' }}{% endblock %}
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.courses') }}">← Back to course catalog</a>
+<section class="section-heading page-heading"><p class="eyebrow">Academic catalog</p><h1>{{ 'Edit course ' ~ course.code if course else 'Add a course' }}</h1><p class="lede">Set the course details and academic enrollment requirements.</p></section>
+<form method="post" class="panel stack-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if form_data %}<div class="inline-error" role="status">Please correct the notification above. Your submitted course details have been kept.</div>{% endif %}
+  <div class="form-grid form-grid-two">
+    {% if not course %}<div class="field-group"><label for="code">Course code</label><input id="code" name="code" maxlength="20" placeholder="e.g. IT210" value="{{ form_data.get('code', '') if form_data else '' }}" required></div>{% else %}<div class="field-group"><label for="code">Course code</label><input id="code" value="{{ course.code }}" disabled><p class="field-hint">Course codes cannot be changed after creation.</p></div>{% endif %}
+    <div class="field-group"><label for="title">Course title</label><input id="title" name="title" value="{{ form_data.get('title', course.title if course else '') if form_data else (course.title if course else '') }}" required></div>
+    <div class="field-group"><label for="units">Units</label><input id="units" type="number" name="units" min="1" max="10" value="{{ form_data.get('units', course.units if course else 3) if form_data else (course.units if course else 3) }}" required></div>
+    <div class="field-group"><label for="department">Department</label><input id="department" name="department" value="{{ form_data.get('department', (course.department or '') if course else '') if form_data else ((course.department or '') if course else '') }}"></div>
+    <div class="field-group"><label for="year_level">Minimum eligible year level</label><select id="year_level" name="year_level"><option value="">Any year level</option>{% for year in range(1, 7) %}<option value="{{ year }}" {{ 'selected' if (form_data.get('year_level', course.year_level|string if course and course.year_level else '')|string == year|string) if form_data else (course and course.year_level == year) }}>{{ year }}{{ 'st' if year == 1 else 'nd' if year == 2 else 'rd' if year == 3 else 'th' }} Year and above</option>{% endfor %}</select></div>
+    <div class="field-group"><label for="prerequisite">Prerequisite course code(s)</label><input id="prerequisite" name="prerequisite" value="{{ form_data.get('prerequisite', (course.prerequisite or '') if course else '') if form_data else ((course.prerequisite or '') if course else '') }}" placeholder="e.g. CS110, MATH100"><p class="field-hint">Separate multiple course codes with commas. Students must have these courses verified as completed.</p></div>
+<div class="field-group">
+    <label>Eligible program(s)</label>
+
+    {% for program in program_options %}
+    <label class="checkbox-field">
+        <input
+            type="checkbox"
+            name="eligible_programs"
+            value="{{ program }}"
+            {{ 'checked' if program in selected_programs }}
+        >
+        <span>{{ program }}</span>
+    </label>
+    {% endfor %}
+
+    <p class="field-hint">
+        Select all programs allowed to enroll.
+        Leave unchecked to allow all programs.
+    </p>
+</div>
+  </div>
+  <div class="field-group"><label for="description">Course description</label><textarea id="description" name="description" rows="4">{{ form_data.get('description', (course.description or '') if course else '') if form_data else ((course.description or '') if course else '') }}</textarea></div>
+  <div class="form-actions"><a class="button button-ghost" href="{{ url_for('admin.courses') }}">Cancel</a><button class="button button-primary" type="submit">{{ 'Save course' if course else 'Create course' }}</button></div>
+</form>
+{% endblock %}

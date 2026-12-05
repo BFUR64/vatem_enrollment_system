@@ -1,41 +1,209 @@
 {% extends "base.html" %}
 {% block title %}Create account{% endblock %}
 {% block page_id %}auth{% endblock %}
+
 {% block content %}
 <section class="auth-layout auth-layout-single">
   <div class="auth-card auth-card-wide">
+
     <div class="section-heading">
       <p class="eyebrow">Get started</p>
-      <h1>Create your account</h1>
-      <p>Set up your student profile to begin planning your enrollment.</p>
+      <h1>Create your student account</h1>
+      <p>Enter your personal and academic information to prepare your enrollment profile.</p>
     </div>
+
+    {% if errors %}
+    <div class="inline-error" role="alert">
+      <strong>Registration unsuccessful!</strong>
+      <p>Please correct the following information:</p>
+      <ul>
+        {% for field, message in errors.items() %}
+        <li>
+          <a href="#{{ field }}">{{ message }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
     <form method="post" class="stack-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="form-grid form-grid-two">
-        {% for field, label in (("first_name", "First name"), ("last_name", "Last name")) %}
-          <div class="field-group">
-            <label for="{{ field }}">{{ label }}</label>
-            <input id="{{ field }}" name="{{ field }}" value="{{ form[field] }}" autocomplete="{{ field }}" required>
-            {% if errors.get(field) %}<p class="field-error">{{ errors[field] }}</p>{% endif %}
-          </div>
-        {% endfor %}
+
+      <!-- 01 ACCOUNT INFORMATION -->
+      <div class="section-heading">
+        <p class="eyebrow">01 · Account</p>
+        <h2>Login information</h2>
       </div>
-      {% for field, label, autocomplete in (("phone", "Phone number", "tel"), ("email", "University email", "email")) %}
+
+      <div class="form-grid form-grid-two">
+
+        {% for field, label in (("first_name", "First name"), ("last_name", "Last name")) %}
         <div class="field-group">
           <label for="{{ field }}">{{ label }}</label>
-          <input id="{{ field }}" name="{{ field }}" value="{{ form[field] }}" autocomplete="{{ autocomplete }}" required>
-          {% if errors.get(field) %}<p class="field-error">{{ errors[field] }}</p>{% endif %}
+          <input id="{{ field }}" name="{{ field }}" value="{{ form[field] }}" autocomplete="{{ field }}" required>
+          {% if errors.get(field) %}
+          <p class="field-error">{{ errors[field] }}</p>
+          {% endif %}
         </div>
-      {% endfor %}
+        {% endfor %}
+
+        <div class="field-group">
+          <label for="email">University email</label>
+          <input id="email" type="email" name="email" value="{{ form.email }}" autocomplete="email" required>
+          {% if errors.get('email') %}
+          <p class="field-error">{{ errors.email }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" name="phone" value="{{ form.phone }}" autocomplete="tel" placeholder="+639171234567" required>
+          {% if errors.get('phone') %}
+          <p class="field-error">{{ errors.phone }}</p>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- PASSWORD FIELDS -->
       <div class="field-group">
         <label for="password">Password</label>
-        <input id="password" type="password" name="password" autocomplete="new-password" required>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          autocomplete="new-password"
+          required
+        >
         <p class="field-hint">Use 8 or more characters, including a number.</p>
-        {% if errors.get('password') %}<p class="field-error">{{ errors.password }}</p>{% endif %}
+
+        {% if errors.get('password') %}
+        <p class="field-error">{{ errors.password }}</p>
+        {% endif %}
       </div>
-      <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+
+      <div class="field-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input
+          id="confirm_password"
+          type="password"
+          name="confirm_password"
+          autocomplete="new-password"
+          required
+        >
+
+        {% if errors.get('confirm_password') %}
+        <p class="field-error">{{ errors.confirm_password }}</p>
+        {% endif %}
+      </div>
+
+      <!-- 02 ACADEMIC PROFILE -->
+      <div class="section-heading">
+        <p class="eyebrow">02 · Academic profile</p>
+        <h2>Program information</h2>
+      </div>
+
+      <div class="form-grid form-grid-two">
+
+        <div class="field-group">
+          <label for="program">Academic program</label>
+          <select id="program" name="program" required>
+            <option value="">Select academic program</option>
+            {% for program in program_options %}
+            <option value="{{ program }}" {{ 'selected' if form.program == program }}>
+              {{ program }}
+            </option>
+            {% endfor %}
+          </select>
+
+          {% if errors.get('program') %}
+          <p class="field-error">{{ errors.program }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="year_level">Current year level</label>
+          <select id="year_level" name="year_level" required>
+            <option value="">Select year level</option>
+            {% for year in range(1, 7) %}
+            <option value="{{ year }}" {{ 'selected' if form.year_level == year|string }}>
+              {{ year }}{{ 'st' if year == 1 else 'nd' if year == 2 else 'rd' if year == 3 else 'th' }} Year
+            </option>
+            {% endfor %}
+          </select>
+
+          {% if errors.get('year_level') %}
+          <p class="field-error">{{ errors.year_level }}</p>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- 03 PERSONAL DETAILS -->
+      <div class="section-heading">
+        <p class="eyebrow">03 · Personal details</p>
+        <h2>Student information</h2>
+      </div>
+
+      <div class="form-grid form-grid-two">
+
+        {% for field, label, input_type in (
+          ("dob", "Date of birth", "date"),
+          ("pob", "Place of birth", "text"),
+          ("gender", "Gender", "text"),
+          ("civil_status", "Civil status", "text"),
+          ("nationality", "Nationality", "text"),
+          ("religion", "Religion", "text"),
+          ("address", "Present address", "text"),
+          ("lrn", "Learner reference number (LRN)", "text")
+        ) %}
+        <div class="field-group">
+          <label for="{{ field }}">{{ label }}</label>
+          <input id="{{ field }}" type="{{ input_type }}" name="{{ field }}" value="{{ form[field] }}">
+        </div>
+        {% endfor %}
+
+      </div>
+
+      <!-- 04 EDUCATIONAL BACKGROUND -->
+      <div class="section-heading">
+        <p class="eyebrow">04 · Educational background</p>
+        <h2>Previous schools</h2>
+      </div>
+
+      <div class="form-grid form-grid-two">
+
+        {% for field, label in (
+          ("elementary", "Elementary school"),
+          ("secondary", "Junior high school"),
+          ("hs_strand", "Senior high school strand"),
+          ("last_school", "Last school attended")
+        ) %}
+        <div class="field-group">
+          <label for="{{ field }}">{{ label }}</label>
+          <input id="{{ field }}" name="{{ field }}" value="{{ form[field] }}">
+        </div>
+        {% endfor %}
+
+      </div>
+
+      <!-- SUBMIT -->
+      <button class="button button-primary button-wide" type="submit">
+        Create account <span aria-hidden="true">→</span>
+      </button>
+
+      <p class="field-hint">
+        Your student ID will be generated automatically after registration.
+        Academic eligibility information can be reviewed by the administrator.
+      </p>
+
     </form>
-    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+
+    <p class="auth-switch">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+    </p>
+
   </div>
 </section>
 {% endblock %}

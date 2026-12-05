@@ -55,10 +55,20 @@ class UserRepository:
         email = normalize_email(input.email)
         cursor = self.connection.execute(
             """
-            INSERT INTO users (first_name,last_name,phone,email,password_hash,role)
-            VALUES (?,?,?,?,?,'student')
+            INSERT INTO users (
+                first_name,last_name,phone,email,password_hash,role,program,year_level,
+                address,elementary,secondary,last_school,hs_strand,lrn,civil_status,
+                gender,dob,pob,nationality,religion
+            )
+            VALUES (?,?,?,?,?,'student',?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
-            (input.first_name.strip(), input.last_name.strip(), input.phone, email, password_hash),
+            (
+                input.first_name.strip(), input.last_name.strip(), input.phone, email,
+                password_hash, input.program, input.year_level, input.address,
+                input.elementary, input.secondary, input.last_school, input.hs_strand,
+                input.lrn, input.civil_status, input.gender, input.dob, input.pob,
+                input.nationality, input.religion,
+            ),
         )
         user_id = cursor.lastrowid
         self.connection.execute(
@@ -98,6 +108,9 @@ class UserRepository:
         if unknown:
             raise ValueError(f"unsupported user fields: {', '.join(sorted(unknown))}")
         normalized = dict(changes)
+        for required_field in ("first_name", "last_name", "email"):
+            if required_field in normalized and not str(normalized[required_field] or "").strip():
+                raise ValueError(f"{required_field.replace('_', ' ').capitalize()} is required.")
         if "email" in normalized and normalized["email"] is not None:
             normalized["email"] = normalize_email(str(normalized["email"]))
         if normalized:
@@ -114,6 +127,12 @@ class UserRepository:
     def delete_student(self, user_id: int) -> bool:
         cursor = self.connection.execute(
             "DELETE FROM users WHERE id=? AND role='student'", (user_id,)
+        )
+        return cursor.rowcount > 0
+
+    def delete_instructor(self, user_id: int) -> bool:
+        cursor = self.connection.execute(
+            "DELETE FROM users WHERE id=? AND role='instructor'", (user_id,)
         )
         return cursor.rowcount > 0
 

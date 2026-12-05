@@ -1,3 +1,44 @@
 {% extends "admin/base.html" %}
 {% block title %}Edit student{% endblock %}
-{% block admin_content %}<a class="back-link" href="{{ url_for('admin.students') }}">← Back to students</a><section class="section-heading page-heading"><p class="eyebrow">Student record</p><h1>Edit {{ student.first_name }} {{ student.last_name }}</h1><p class="lede">Update the contact and academic details used by the portal.</p></section><form method="post" class="panel stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-grid form-grid-two"><div class="field-group"><label for="first_name">First name</label><input id="first_name" name="first_name" value="{{ student.first_name }}"></div><div class="field-group"><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ student.last_name }}"></div><div class="field-group"><label for="email">Email address</label><input id="email" type="email" name="email" value="{{ student.email }}"></div><div class="field-group"><label for="phone">Phone number</label><input id="phone" name="phone" value="{{ student.phone or '' }}"></div><div class="field-group"><label for="program">Program</label><input id="program" name="program" value="{{ student.program or '' }}"></div></div><div class="form-actions"><a class="button button-ghost" href="{{ url_for('admin.students') }}">Cancel</a><button class="button button-primary" type="submit">Save changes <span aria-hidden="true">→</span></button></div></form>{% endblock %}
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.students') }}">← Back to students</a>
+<section class="section-heading page-heading"><p class="eyebrow">Student record</p><h1>Edit {{ student.first_name }} {{ student.last_name }}</h1><p class="lede">Maintain the student's contact, personal, and academic records. Verified course completions control prerequisite eligibility.</p></section>
+<form method="post" class="panel stack-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if form_data %}<div class="inline-error" role="status">Please review the highlighted notification above and correct the submitted information. Your entries have been kept.</div>{% endif %}
+  <div class="section-heading"><p class="eyebrow">Account information</p><h2>Student details</h2></div>
+  <div class="form-grid form-grid-two">
+    {% for field, label, input_type in (("first_name", "First name", "text"), ("last_name", "Last name", "text"), ("email", "Email address", "email"), ("phone", "Phone number", "tel"), ("student_id", "Student ID", "text")) %}
+      <div class="field-group"><label for="{{ field }}">{{ label }}</label>{% if field == 'student_id' %}<input id="{{ field }}" value="{{ student.student_id or '' }}" disabled>{% else %}<input id="{{ field }}" type="{{ input_type }}" name="{{ field }}" value="{{ form_data.get(field, student|attr(field) or '') if form_data else (student|attr(field) or '') }}" {{ 'required' if field in ('first_name', 'last_name', 'email') }}>{% endif %}</div>
+    {% endfor %}
+   <div class="field-group">
+    <label for="program">Academic program</label>
+
+    <select id="program" name="program" required>
+        <option value="">Select academic program</option>
+
+        {% for program in program_options %}
+        <option value="{{ program }}"
+            {{ 'selected' if (form_data.get('program', student.program) if form_data else student.program) == program }}>
+            {{ program }}
+        </option>
+        {% endfor %}
+    </select>
+</div>
+    <div class="field-group"><label for="year_level">Year level</label><select id="year_level" name="year_level"><option value="">Not set</option>{% for year in range(1, 7) %}<option value="{{ year }}" {{ 'selected' if (form_data.get('year_level', student.year_level|string if student.year_level else '')|string == year|string) if form_data else student.year_level == year }}>{{ year }}{{ 'st' if year == 1 else 'nd' if year == 2 else 'rd' if year == 3 else 'th' }} Year</option>{% endfor %}</select></div>
+  </div>
+  <div class="section-heading"><p class="eyebrow">Personal information</p><h2>Student profile</h2></div>
+  <div class="form-grid form-grid-two">
+    {% for field, label, input_type in (("address", "Address", "text"), ("dob", "Date of birth", "date"), ("pob", "Place of birth", "text"), ("gender", "Gender", "text"), ("civil_status", "Civil status", "text"), ("nationality", "Nationality", "text"), ("religion", "Religion", "text"), ("lrn", "LRN", "text"), ("elementary", "Elementary school", "text"), ("secondary", "Junior high school", "text"), ("hs_strand", "Senior high school strand", "text"), ("last_school", "Last school attended", "text")) %}
+      <div class="field-group"><label for="{{ field }}">{{ label }}</label><input id="{{ field }}" type="{{ input_type }}" name="{{ field }}" value="{{ form_data.get(field, student|attr(field) or '') if form_data else (student|attr(field) or '') }}" {{ 'required' if field in ('first_name', 'last_name', 'email') }}></div>
+    {% endfor %}
+  </div>
+  <div class="section-heading"><p class="eyebrow">Academic history</p><h2>Verified completed courses</h2><p class="field-hint">Select only courses confirmed as completed in the student's academic record. These selections are used to validate prerequisites during enrollment.</p></div>
+  <div class="form-grid form-grid-two">
+    {% for course in courses %}
+      <label class="checkbox-field"><input type="checkbox" name="completed_course_codes" value="{{ course.code }}" {{ 'checked' if course.code in completed_course_codes }}><span><strong>{{ course.code }}</strong> · {{ course.title }}</span></label>
+    {% else %}<p class="muted">No courses are available yet.</p>{% endfor %}
+  </div>
+  <div class="form-actions"><a class="button button-ghost" href="{{ url_for('admin.students') }}">Cancel</a><button class="button button-primary" type="submit">Save student record</button></div>
+</form>
+{% endblock %}
