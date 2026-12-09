@@ -7,7 +7,7 @@ from ..repositories.users import UserRepository
 from ..services.auth import AuthService
 from ..services.errors import ConflictError, ValidationServiceError
 from .database import get_db
-from ..domain.programs import PROGRAM_OPTIONS
+from ..domain.programs import PROGRAM_OPTIONS, YEAR_LEVEL_OPTIONS
 auth_bp = Blueprint("auth", __name__)
 
 
@@ -68,7 +68,7 @@ def signup():
         try:
             year_level = int(form["year_level"])
 
-            if not 1 <= year_level <= 6:
+            if year_level not in YEAR_LEVEL_OPTIONS:
                 raise ValueError
 
         except (TypeError, ValueError):
@@ -139,7 +139,8 @@ def signup():
         "signup.html",
         form=form,
         errors=errors,
-        program_options=PROGRAM_OPTIONS
+        program_options=PROGRAM_OPTIONS,
+        year_level_options=YEAR_LEVEL_OPTIONS
     )
 
 @auth_bp.post("/logout")
