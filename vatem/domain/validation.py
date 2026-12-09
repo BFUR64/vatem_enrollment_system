@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-
+from .programs import YEAR_LEVEL_OPTIONS
 
 @dataclass(frozen=True)
 class RegistrationInput:
@@ -75,6 +75,6 @@ def validate_registration(input: RegistrationInput) -> ValidationResult:
         errors["email"] = "Enter a valid email address"
     if len(normalized.password) < 8 or not re.search(r"\d", normalized.password):
         errors["password"] = "Use 8 or more characters, including a number."
-    if input.year_level is not None and not 1 <= input.year_level <= 6:
+    if input.year_level is not None and input.year_level not in YEAR_LEVEL_OPTIONS:
         errors["year_level"] = "Choose a valid year level."
     return ValidationResult(normalized=normalized, errors=errors)

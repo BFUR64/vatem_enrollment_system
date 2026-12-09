@@ -13,7 +13,7 @@ from ..repositories.admin import AdminRepository
 from ..repositories.enrollments import EnrollmentRepository
 from ..repositories.users import UserRepository
 from .errors import AuthorizationError, ConflictError, NotFoundError
-from ..domain.programs import PROGRAM_OPTIONS
+from ..domain.programs import PROGRAM_OPTIONS, YEAR_LEVEL_OPTIONS
 
 class AdminService:
     def __init__(
@@ -83,7 +83,7 @@ class AdminService:
                     year_level = int(raw_year)
                 except (TypeError, ValueError) as error:
                     raise ValueError("Year level must be a number from 1 to 6.") from error
-                if not 1 <= year_level <= 6:
+                if year_level not in YEAR_LEVEL_OPTIONS:
                     raise ValueError("Year level must be between 1 and 6.")
                 changes["year_level"] = year_level
 

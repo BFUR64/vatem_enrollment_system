@@ -125,7 +125,7 @@
           <label for="year_level">Current year level</label>
           <select id="year_level" name="year_level" required>
             <option value="">Select year level</option>
-            {% for year in range(1, 7) %}
+            {% for year in year_level_options %}
             <option value="{{ year }}" {{ 'selected' if form.year_level == year|string }}>
               {{ year }}{{ 'st' if year == 1 else 'nd' if year == 2 else 'rd' if year == 3 else 'th' }} Year
             </option>

@@ -9,7 +9,7 @@ from ..services.admin import AdminService
 from ..services.errors import ConflictError, NotFoundError
 from .auth_helpers import admin_required
 from .database import get_db
-from ..domain.programs import PROGRAM_OPTIONS
+from ..domain.programs import PROGRAM_OPTIONS, YEAR_LEVEL_OPTIONS
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
@@ -39,6 +39,7 @@ def _course_form_context(course=None, form_data=None):
         "program_options": PROGRAM_OPTIONS,
         "form_data": form_data,
         "selected_programs": selected_programs,
+        "year_level_options": YEAR_LEVEL_OPTIONS,
     }
 
 
@@ -169,6 +170,7 @@ def edit_student(student_id):
                 completed_course_codes=request.form.getlist("completed_course_codes"),
                 program_options=PROGRAM_OPTIONS,
                 form_data=request.form,
+                year_level_options=YEAR_LEVEL_OPTIONS,
             )
         except ValueError as error:
             flash(str(error), "warn")
@@ -180,6 +182,7 @@ def edit_student(student_id):
                 completed_course_codes=request.form.getlist("completed_course_codes"),
                 program_options=PROGRAM_OPTIONS,
                 form_data=request.form,
+                year_level_options=YEAR_LEVEL_OPTIONS,
             )
         flash("Student record and verified academic history updated.", "ok")
         return redirect(url_for("admin.students"))
@@ -191,6 +194,7 @@ def edit_student(student_id):
         completed_course_codes=repository.completed_course_codes(student_id),
         program_options=PROGRAM_OPTIONS,
         form_data=None,
+        year_level_options=YEAR_LEVEL_OPTIONS,
     )
 
 @admin_bp.post("/students/<int:student_id>/delete")
